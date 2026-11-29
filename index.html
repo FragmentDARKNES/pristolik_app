@@ -6,9 +6,8 @@
     <title>Пристол архангела</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800;900&display=swap');
         :root { --bg: #081a11; --card: #0e2b1c; --light: #143b26; --acc: #c4ff0d; --text: #fff; --muted: #7da08c; --border: #1a402d; --gold: #ffd700; }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Montserrat', sans-serif; -webkit-tap-highlight-color: transparent; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
         body { background: var(--bg); color: var(--text); padding: 15px; padding-bottom: 90px; }
         
         .tab-content { display: none; }
@@ -17,7 +16,6 @@
         
         h1 { font-size: 26px; font-weight: 900; margin-bottom: 5px; }
         .subtitle { font-size: 13px; color: var(--muted); margin-bottom: 15px; }
-        .section-title { font-size: 11px; color: var(--muted); text-transform: uppercase; margin-bottom: 10px; font-weight: 800; }
         
         .card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 20px; margin-bottom: 15px; }
         
@@ -68,21 +66,10 @@
         .horror-text { font-family: 'Impact', sans-serif; font-size: 55px; color: #ff0000; text-align: center; margin-top: 50px; animation: blink 5s infinite; }
         @keyframes blink { 0%, 4% { opacity: 1; } 5%, 9% { opacity: 0; } 10%, 14% { opacity: 1; } 15%, 100% { opacity: 0; } }
 
-        /* СТИЛИ ДЛЯ ОГОНЬКА */
         .fire-wrapper { position: relative; display: inline-block; margin: 20px auto; }
         .fire-icon { font-size: 100px; filter: drop-shadow(0 0 20px #ff8c00); }
-        .ice-overlay {
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(150, 200, 255, 0.6);
-            backdrop-filter: blur(3px);
-            border-radius: 50%;
-            display: none; justify-content: center; align-items: center;
-            font-size: 40px; color: white;
-        }
-        .badge {
-            background: #ff4d4d; color: white; padding: 5px 10px; border-radius: 10px;
-            font-weight: 900; font-size: 14px; margin-top: 10px; display: none;
-        }
+        .ice-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(150, 200, 255, 0.6); backdrop-filter: blur(3px); border-radius: 50%; display: none; justify-content: center; align-items: center; font-size: 40px; color: white; }
+        .badge { background: #ff4d4d; color: white; padding: 5px 10px; border-radius: 10px; font-weight: 900; font-size: 14px; margin-top: 10px; display: none; }
     </style>
 </head>
 <body>
@@ -90,10 +77,10 @@
         <h1>Привет, <span id="username">Игрок</span>!</h1>
         <div class="subtitle">Твой личный уголок</div>
         <div class="grid">
-            <button class="btn btn-acc" onclick="goTo('pet')">🐱 Тамагочи</button>
-            <button class="btn btn-acc" onclick="goTo('promo')">🎁 Промокоды</button>
-            <button class="btn btn-out" onclick="goTo('casino')">🎮 Казино</button>
-            <button class="btn btn-out" onclick="goTo('streak')">🔥 Огонёк</button>
+            <button class="btn btn-acc" id="btn-go-pet">🐱 Тамагочи</button>
+            <button class="btn btn-acc" id="btn-go-promo">🎁 Промокоды</button>
+            <button class="btn btn-out" id="btn-go-casino">🎮 Казино</button>
+            <button class="btn btn-out" id="btn-go-streak">🔥 Огонёк</button>
         </div>
         <div class="grid">
             <div class="stat-box"><div class="title">Монеты</div><div class="value" style="color: var(--gold);">🪙 <span id="coin-main">0</span></div></div>
@@ -115,27 +102,29 @@
                 <div class="bar-label"><span>⭐ Опыт (Ур. <span id="level-main">1</span>)</span> <span id="xp-main">0/100</span></div>
                 <div class="bar-bg"><div class="bar-fill" id="xp-bar" style="background: #9C27B0; width: 0%;"></div></div>
             </div>
-            <button class="btn btn-acc" onclick="work()" style="margin-top: 15px;">Поработать (+1 🪙)</button>
+            <button class="btn btn-acc" id="btn-work" style="margin-top: 15px;">Поработать (+1 🪙)</button>
         </div>
+        
         <div class="shop-tabs">
-            <button class="shop-tab active" id="btn-shop-acc" onclick="shopTab('acc')">Одежда</button>
-            <button class="shop-tab" id="btn-shop-food" onclick="shopTab('food')">Еда</button>
+            <button class="shop-tab active" id="btn-tab-acc">Одежда</button>
+            <button class="shop-tab" id="btn-tab-food">Еда</button>
         </div>
+        
         <div id="shop-accessories" class="shop-grid active"><div id="acc-container" style="display: contents;"></div></div>
         <div id="acc-pagination" class="pagination" style="display: none;">
-            <button class="pag-btn" onclick="changePage('acc', -1)">Назад</button>
+            <button class="pag-btn" id="btn-acc-prev">Назад</button>
             <span style="font-size: 12px; font-weight:bold;">Стр. <span id="acc-page">1</span></span>
-            <button class="pag-btn" onclick="changePage('acc', 1)">Вперед</button>
+            <button class="pag-btn" id="btn-acc-next">Вперед</button>
         </div>
+        
         <div id="shop-food" class="shop-grid"><div id="food-container" style="display: contents;"></div></div>
         <div id="food-pagination" class="pagination" style="display: none;">
-            <button class="pag-btn" onclick="changePage('food', -1)">Назад</button>
+            <button class="pag-btn" id="btn-food-prev">Назад</button>
             <span style="font-size: 12px; font-weight:bold;">Стр. <span id="food-page">1</span></span>
-            <button class="pag-btn" onclick="changePage('food', 1)">Вперед</button>
+            <button class="pag-btn" id="btn-food-next">Вперед</button>
         </div>
     </div>
 
-    <!-- НОВАЯ ВКЛАДКА: ОГОНЁК -->
     <div id="tab-streak" class="tab-content">
         <h1>🔥 Огонёк</h1>
         <div class="subtitle">Серия общения с админом</div>
@@ -146,10 +135,7 @@
             </div>
             <h2 style="font-size: 30px; margin-bottom: 5px;" id="streak-count">0</h2>
             <div style="color: var(--muted); font-size: 14px; margin-bottom: 10px;">дней подряд</div>
-            
             <div class="badge" id="insult-badge">ТВАРЬ</div>
-
-            <div style="margin-top: 20px; font-size: 12px; color: var(--muted);">Чтобы продлить серию, напиши админу в боте.</div>
         </div>
     </div>
 
@@ -160,7 +146,7 @@
                 <div id="slot1" class="slot">🍒</div><div id="slot2" class="slot">🍋</div><div id="slot3" class="slot">🔔</div>
             </div>
             <input type="number" id="bet-input" class="bet-input" value="5" min="5">
-            <button class="btn btn-acc" onclick="spin()">КРУТИТЬ</button>
+            <button class="btn btn-acc" id="btn-spin">КРУТИТЬ</button>
         </div>
     </div>
 
@@ -173,7 +159,7 @@
         <h1>Промокоды</h1>
         <div class="card">
             <input type="text" id="promo-input" placeholder="Введите код..." style="width: 100%; padding: 15px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: white; margin-bottom: 10px;">
-            <button class="btn btn-acc" onclick="checkPromo()">Активировать</button>
+            <button class="btn btn-acc" id="btn-promo">Активировать</button>
             <div id="promo-result" style="text-align: center; font-weight: bold; margin-top: 15px;"></div>
         </div>
     </div>
@@ -181,147 +167,139 @@
     <div id="tab-updates" class="tab-content"><div class="horror-text">КОГДА-ТО</div></div>
 
     <div class="nav-bar">
-        <button class="nav-btn" onclick="goTo('main')" id="nav-main"><span class="icon">🏠</span><span>Главная</span></button>
-        <button class="nav-btn" onclick="goTo('pet')" id="nav-pet"><span class="icon">🐱</span><span>Тамагочи</span></button>
-        <button class="nav-btn" onclick="goTo('streak')" id="nav-streak"><span class="icon">🔥</span><span>Огонёк</span></button>
-        <button class="nav-btn" onclick="goTo('casino')" id="nav-casino"><span class="icon">🎮</span><span>Казино</span></button>
-        <button class="nav-btn" onclick="goTo('promo')" id="nav-promo"><span class="icon">🎁</span><span>Промо</span></button>
+        <button class="nav-btn" id="nav-main"><span class="icon">🏠</span><span>Главная</span></button>
+        <button class="nav-btn" id="nav-pet"><span class="icon">🐱</span><span>Тамагочи</span></button>
+        <button class="nav-btn" id="nav-streak"><span class="icon">🔥</span><span>Огонёк</span></button>
+        <button class="nav-btn" id="nav-casino"><span class="icon">🎮</span><span>Казино</span></button>
+        <button class="nav-btn" id="nav-promo"><span class="icon">🎁</span><span>Промо</span></button>
     </div>
 
     <script>
-        let coins = parseInt(localStorage.getItem('coins') || '0');
-        let bills = parseInt(localStorage.getItem('bills') || '0');
-        let xp = parseInt(localStorage.getItem('xp') || '0');
-        let lvl = parseInt(localStorage.getItem('level') || '1');
-        let hunger = parseInt(localStorage.getItem('hunger') || '100');
-        let bought = JSON.parse(localStorage.getItem('bought') || '[]');
-        let equipped = localStorage.getItem('equipped') || '';
-        let pageAcc = 1, pageFood = 1;
+        // Ждём полной загрузки HTML
+        document.addEventListener('DOMContentLoaded', function() {
+            // Данные
+            let coins = parseInt(localStorage.getItem('coins') || '0');
+            let bills = parseInt(localStorage.getItem('bills') || '0');
+            let xp = parseInt(localStorage.getItem('xp') || '0');
+            let lvl = parseInt(localStorage.getItem('level') || '1');
+            let hunger = parseInt(localStorage.getItem('hunger') || '100');
+            let bought = JSON.parse(localStorage.getItem('bought') || '[]');
+            let equipped = localStorage.getItem('equipped') || '';
+            let pageAcc = 1, pageFood = 1;
 
-        const accEmojis = ['🎩', '👑', '🕶️', '🎀', '🧢', '🎓', '👒', '🪖', '👓', '🥽'];
-        const foodEmojis = ['🍎', '🍔', '🍰', '🍕', '🍣', '🍜', '🍩', '🍪', '🍫', '🍿'];
+            const accEmojis = ['🎩', '👑', '🕶️', '🎀', '🧢', '🎓', '👒', '🪖', '👓', '🥽'];
+            const foodEmojis = ['🍎', '🍔', '🍰', '🍕', '🍣', '🍜', '🍩', '🍪', '🍫', '🍿'];
 
-        function save() {
-            localStorage.setItem('coins', coins); localStorage.setItem('bills', bills);
-            localStorage.setItem('xp', xp); localStorage.setItem('level', lvl);
-            localStorage.setItem('hunger', hunger); localStorage.setItem('bought', JSON.stringify(bought));
-            localStorage.setItem('equipped', equipped);
-        }
-
-        function updateUI() {
-            document.getElementById('coin-main').textContent = coins;
-            document.getElementById('bill-main').textContent = bills;
-            document.getElementById('level-main').textContent = lvl;
-            document.getElementById('xp-main').textContent = xp + '/100';
-            
-            document.getElementById('hunger-text').textContent = hunger + '%';
-            const hb = document.getElementById('hunger-bar');
-            hb.style.width = hunger + '%';
-            hb.style.backgroundColor = hunger > 70 ? '#c4ff0d' : (hunger > 30 ? '#ffd700' : '#ff4d4d');
-            document.getElementById('xp-bar').style.width = Math.min(100, xp) + '%';
-            
-            save();
-        }
-
-        function goTo(id) {
-            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-            document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
-            document.getElementById('tab-' + id).classList.add('active');
-            const activeBtn = document.getElementById('nav-' + id);
-            if(activeBtn) activeBtn.classList.add('active');
-        }
-
-        function shopTab(type) {
-            document.getElementById('btn-shop-acc').classList.remove('active');
-            document.getElementById('btn-shop-food').classList.remove('active');
-            document.getElementById('shop-accessories').classList.remove('active');
-            document.getElementById('shop-food').classList.remove('active');
-            if(type === 'acc') {
-                document.getElementById('btn-shop-acc').classList.add('active');
-                document.getElementById('shop-accessories').classList.add('active');
-            } else {
-                document.getElementById('btn-shop-food').classList.add('active');
-                document.getElementById('shop-food').classList.add('active');
+            function save() {
+                localStorage.setItem('coins', coins); localStorage.setItem('bills', bills);
+                localStorage.setItem('xp', xp); localStorage.setItem('level', lvl);
+                localStorage.setItem('hunger', hunger); localStorage.setItem('bought', JSON.stringify(bought));
+                localStorage.setItem('equipped', equipped);
             }
-        }
 
-        function renderShop() {
-            const c1 = document.getElementById('acc-container'); c1.innerHTML = '';
-            for(let i=(pageAcc-1)*10; i<pageAcc*10; i++) {
-                if(i>=100) break;
-                const price = 10 + (i*2);
-                c1.innerHTML += `<div class="shop-item"><div class="icon">${accEmojis[i%10]}</div><div class="name">Акссессуар ${i+1}</div><div class="price">${price} 🪙</div><button class="btn btn-out" onclick="buyItem('acc_${i}', ${price})">Купить</button></div>`;
+            function updateUI() {
+                document.getElementById('coin-main').textContent = coins;
+                document.getElementById('bill-main').textContent = bills;
+                document.getElementById('level-main').textContent = lvl;
+                document.getElementById('xp-main').textContent = xp + '/100';
+                
+                document.getElementById('hunger-text').textContent = hunger + '%';
+                const hb = document.getElementById('hunger-bar');
+                hb.style.width = hunger + '%';
+                hb.style.backgroundColor = hunger > 70 ? '#c4ff0d' : (hunger > 30 ? '#ffd700' : '#ff4d4d');
+                document.getElementById('xp-bar').style.width = Math.min(100, xp) + '%';
+                
+                save();
             }
-            document.getElementById('acc-pagination').style.display = 'flex';
-            document.getElementById('acc-page').textContent = pageAcc;
 
-            const c2 = document.getElementById('food-container'); c2.innerHTML = '';
-            for(let i=(pageFood-1)*10; i<pageFood*10; i++) {
-                if(i>=100) break;
-                const price = 5 + (i*1);
-                c2.innerHTML += `<div class="shop-item"><div class="icon">${foodEmojis[i%10]}</div><div class="name">Еда ${i+1}</div><div class="price">${price} 🪙</div><button class="btn btn-out" onclick="buyFood(${price}, ${10+(i%20)})">Купить</button></div>`;
+            // Навигация
+            function goTo(id) {
+                document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+                document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+                document.getElementById('tab-' + id).classList.add('active');
+                const activeBtn = document.getElementById('nav-' + id);
+                if(activeBtn) activeBtn.classList.add('active');
             }
-            document.getElementById('food-pagination').style.display = 'flex';
-            document.getElementById('food-page').textContent = pageFood;
-        }
 
-        function changePage(type, dir) {
-            if(type === 'acc') { if((pageAcc===1&&dir===-1)||(pageAcc===10&&dir===1)) return; pageAcc+=dir; renderShop(); }
-            else { if((pageFood===1&&dir===-1)||(pageFood===10&&dir===1)) return; pageFood+=dir; renderShop(); }
-        }
+            // Привязка кнопок внизу (Навигация)
+            document.getElementById('nav-main').addEventListener('click', () => goTo('main'));
+            document.getElementById('nav-pet').addEventListener('click', () => goTo('pet'));
+            document.getElementById('nav-streak').addEventListener('click', () => goTo('streak'));
+            document.getElementById('nav-casino').addEventListener('click', () => goTo('casino'));
+            document.getElementById('nav-promo').addEventListener('click', () => goTo('promo'));
 
-        function work() {
-            coins++; xp+=10;
-            if(xp>=100) { xp-=100; lvl++; bills+=10; alert(`Новый уровень ${lvl}! +10 💵`); }
-            updateUI();
-        }
+            // Привязка кнопок на Главном экране
+            document.getElementById('btn-go-pet').addEventListener('click', () => goTo('pet'));
+            document.getElementById('btn-go-promo').addEventListener('click', () => goTo('promo'));
+            document.getElementById('btn-go-casino').addEventListener('click', () => goTo('casino'));
+            document.getElementById('btn-go-streak').addEventListener('click', () => goTo('streak'));
 
-        function buyItem(id, price) {
-            if(bought.includes(id)) { equipped = (equipped===id)?'':id; updateUI(); return; }
-            if(coins>=price) { coins-=price; bought.push(id); equipped=id; updateUI(); alert("Куплено!"); }
-            else alert("Мало монет!");
-        }
-
-        function buyFood(price, feed) {
-            if(coins>=price) { coins-=price; hunger=Math.min(100, hunger+feed); updateUI(); alert("Ням!"); }
-            else alert("Мало монет!");
-        }
-
-        function spin() {
-            let bet = parseInt(document.getElementById('bet-input').value);
-            if(bills<bet || bet<5) return alert("Мало купюр или ставка < 5!");
-            bills-=bet; updateUI();
-            const s = ['🍒','🍋','🔔','💎','7️⃣'];
-            const s1=document.getElementById('slot1'), s2=document.getElementById('slot2'), s3=document.getElementById('slot3');
-            let count=0; const int = setInterval(()=>{
-                s1.textContent=s[Math.floor(Math.random()*5)];
-                s2.textContent=s[Math.floor(Math.random()*5)];
-                s3.textContent=s[Math.floor(Math.random()*5)];
-                if(++count>15) {
-                    clearInterval(int);
-                    if(s1.textContent===s2.textContent && s2.textContent===s3.textContent) { bills+=bet*10; alert("ДЖЕКПОТ x10!"); }
-                    else if(s1.textContent===s2.textContent || s2.textContent===s3.textContent || s1.textContent===s3.textContent) { bills+=bet*2; alert("x2!"); }
-                    else alert("Проигрыш...");
-                    updateUI();
+            // Обработка магазина
+            function shopTab(type) {
+                document.getElementById('btn-tab-acc').classList.remove('active');
+                document.getElementById('btn-tab-food').classList.remove('active');
+                document.getElementById('shop-accessories').classList.remove('active');
+                document.getElementById('shop-food').classList.remove('active');
+                if(type === 'acc') {
+                    document.getElementById('btn-tab-acc').classList.add('active');
+                    document.getElementById('shop-accessories').classList.add('active');
+                } else {
+                    document.getElementById('btn-tab-food').classList.add('active');
+                    document.getElementById('shop-food').classList.add('active');
                 }
-            }, 100);
-        }
+            }
+            document.getElementById('btn-tab-acc').addEventListener('click', () => shopTab('acc'));
+            document.getElementById('btn-tab-food').addEventListener('click', () => shopTab('food'));
 
-        function checkPromo() {
-            const val = document.getElementById('promo-input').value.toLowerCase();
-            const res = document.getElementById('promo-result');
-            if(val === 'admin_999999999999') { coins+=999999999999; bills+=999999999999; res.textContent="АДМИН!"; res.style.color="var(--acc)"; }
-            else if(val === '1000 купюр') { bills+=1000; res.textContent="+1000 💵"; res.style.color="var(--acc)"; }
-            else { res.textContent="Не найден"; res.style.color="#ff4d4d"; }
-            updateUI();
-        }
+            function renderShop() {
+                const c1 = document.getElementById('acc-container'); c1.innerHTML = '';
+                for(let i=(pageAcc-1)*10; i<pageAcc*10; i++) {
+                    if(i>=100) break;
+                    const price = 10 + (i*2);
+                    // Используем data-атрибуты и делегирование событий, чтобы не было onclick
+                    c1.innerHTML += `<div class="shop-item"><div class="icon">${accEmojis[i%10]}</div><div class="name">Акссессуар ${i+1}</div><div class="price">${price} 🪙</div><button class="btn btn-out buy-acc-btn" data-id="acc_${i}" data-price="${price}">Купить</button></div>`;
+                }
+                document.getElementById('acc-pagination').style.display = 'flex';
+                document.getElementById('acc-page').textContent = pageAcc;
 
-        function initStreak() {
-            // Просто берем серию из памяти телефона, никаких URL параметров
-            let streak = parseInt(localStorage.getItem('streak') || '0');
-            document.getElementById('streak-count').textContent = streak;
+                const c2 = document.getElementById('food-container'); c2.innerHTML = '';
+                for(let i=(pageFood-1)*10; i<pageFood*10; i++) {
+                    if(i>=100) break;
+                    const price = 5 + (i*1);
+                    c2.innerHTML += `<div class="shop-item"><div class="icon">${foodEmojis[i%10]}</div><div class="name">Еда ${i+1}</div><div class="price">${price} 🪙</div><button class="btn btn-out buy-food-btn" data-price="${price}" data-feed="${10+(i%20)}">Купить</button></div>`;
+                }
+                document.getElementById('food-pagination').style.display = 'flex';
+                document.getElementById('food-page').textContent = pageFood;
 
-            if (streak === 0) {
-                document.getElementById('ice-overlay').style.display = 'flex';
-            } else {
-                document.getEle
+                // Навешиваем обработчики на новые кнопки
+                document.querySelectorAll('.buy-acc-btn').forEach(btn => {
+                    btn.addEventListener('click', function() { buyItem(this.getAttribute('data-id'), parseInt(this.getAttribute('data-price'))); });
+                });
+                document.querySelectorAll('.buy-food-btn').forEach(btn => {
+                    btn.addEventListener('click', function() { buyFood(parseInt(this.getAttribute('data-price')), parseInt(this.getAttribute('data-feed'))); });
+                });
+            }
+
+            // Пагинация
+            document.getElementById('btn-acc-prev').addEventListener('click', () => { if (pageAcc > 1) { pageAcc--; renderShop(); } });
+            document.getElementById('btn-acc-next').addEventListener('click', () => { if (pageAcc < 10) { pageAcc++; renderShop(); } });
+            document.getElementById('btn-food-prev').addEventListener('click', () => { if (pageFood > 1) { pageFood--; renderShop(); } });
+            document.getElementById('btn-food-next').addEventListener('click', () => { if (pageFood < 10) { pageFood++; renderShop(); } });
+
+            // Логика работы
+            document.getElementById('btn-work').addEventListener('click', () => {
+                coins++; xp+=10;
+                if(xp>=100) { xp-=100; lvl++; bills+=10; alert(`Новый уровень ${lvl}! +10 💵`); }
+                updateUI();
+            });
+
+            // Казино
+            document.getElementById('btn-spin').addEventListener('click', () => {
+                let bet = parseInt(document.getElementById('bet-input').value);
+                if(bills<bet || bet<5) return alert("Мало купюр или ставка < 5!");
+                bills-=bet; updateUI();
+                const s = ['🍒','🍋','🔔','💎','7️⃣'];
+                const s1=document.getElementById('slot1'), s2=document.getElementById('slot2'), s3=document.getElementById('slot3');
+                let count=0; const int = setInterval(()=>{
+                    s1.textContent=s[Math.floor(Math.random()*5)];
+            
