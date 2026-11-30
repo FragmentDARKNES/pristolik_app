@@ -6,22 +6,19 @@
     <title>𐌿ρᥙᥴᴛ᧐᧘ ᥲρ᥊ᥲнᴦᥱ᧘ᥲ</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800;900&display=swap');
         :root { --bg: #081a11; --card: #0e2b1c; --light: #143b26; --acc: #c4ff0d; --text: #fff; --muted: #7da08c; --border: #1a402d; --gold: #ffd700; }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Montserrat', sans-serif; -webkit-tap-highlight-color: transparent; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
         body { background: var(--bg); color: var(--text); padding: 15px; padding-bottom: 90px; }
         
         .tab-content { display: none; }
-        .tab-content.active { display: block; animation: fade 0.2s; }
-        @keyframes fade { from {opacity: 0;} to {opacity: 1;} }
+        .tab-content.active { display: block; }
         
-        h1 { font-size: 22px; font-weight: 900; margin-bottom: 5px; }
+        h1 { font-size: 20px; font-weight: 900; margin-bottom: 5px; }
         .subtitle { font-size: 13px; color: var(--muted); margin-bottom: 15px; }
         
         .card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 20px; margin-bottom: 15px; }
         
-        .btn { width: 100%; padding: 14px; border: none; border-radius: 14px; font-size: 15px; font-weight: 800; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px; transition: 0.1s; }
-        .btn:active { transform: scale(0.96); }
+        .btn { width: 100%; padding: 14px; border: none; border-radius: 14px; font-size: 15px; font-weight: 800; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px; }
         .btn-acc { background: var(--acc); color: #000; }
         .btn-out { background: transparent; border: 1px solid var(--border); color: var(--text); }
         
@@ -39,7 +36,7 @@
         .bar-container { margin-bottom: 10px; width: 100%; }
         .bar-label { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 5px; font-weight: bold; }
         .bar-bg { height: 8px; background: #1a402d; border-radius: 4px; overflow: hidden; }
-        .bar-fill { height: 100%; border-radius: 4px; transition: width 0.3s; }
+        .bar-fill { height: 100%; border-radius: 4px; }
         
         .shop-tabs { display: flex; gap: 10px; margin-bottom: 15px; background: var(--card); padding: 5px; border-radius: 14px; border: 1px solid var(--border); }
         .shop-tab { flex: 1; padding: 10px; border-radius: 10px; border: none; background: transparent; color: var(--muted); font-weight: 800; font-size: 13px; cursor: pointer; }
@@ -55,14 +52,13 @@
         .pagination { display: flex; justify-content: space-between; align-items: center; margin-top: 15px; }
         .pag-btn { background: var(--light); color: var(--acc); border: 1px solid var(--border); padding: 8px 15px; border-radius: 10px; font-weight: bold; }
         
-        .casino-machine { background: linear-gradient(180deg, #300 0%, #000 100%); border: 4px solid var(--gold); border-radius: 20px; padding: 20px; text-align: center; box-shadow: 0 0 20px rgba(255, 215, 0, 0.3); }
-        .slots { display: flex; gap: 15px; background: #fff; padding: 15px; border-radius: 10px; margin-bottom: 20px; justify-content: center; box-shadow: inset 0 0 15px rgba(0,0,0,0.5); }
-        .slot { font-size: 50px; transition: transform 0.1s; }
+        .casino-machine { background: linear-gradient(180deg, #300 0%, #000 100%); border: 4px solid var(--gold); border-radius: 20px; padding: 20px; text-align: center; }
+        .slots { display: flex; gap: 15px; background: #fff; padding: 15px; border-radius: 10px; margin-bottom: 20px; justify-content: center; }
+        .slot { font-size: 50px; }
         .bet-input { padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: white; width: 100px; text-align: center; font-size: 18px; margin: 0 auto 15px; display: block; }
         
         .nav-bar { position: fixed; bottom: 0; left: 0; width: 100%; background: rgba(8, 26, 17, 0.95); display: flex; justify-content: space-around; padding: 10px 5px; padding-bottom: calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--border); z-index: 9999; }
-        .nav-btn { background: none; border: none; color: var(--muted); font-size: 10px; font-weight: bold; display: flex; flex-direction: column; align-items: center; cursor: pointer; width: 20%; display: none; }
-        .nav-btn.show { display: flex; }
+        .nav-btn { background: none; border: none; color: var(--muted); font-size: 10px; font-weight: bold; display: flex; flex-direction: column; align-items: center; cursor: pointer; width: 25%; }
         .nav-btn.active { color: var(--acc); }
     </style>
 </head>
@@ -72,10 +68,10 @@
         <h1>𐌿ρᥙᥴᴛ᧐᧘ ᥲρ᥊ᥲнᴦᥱ᧘ᥲ</h1>
         <div class="subtitle">Привет, <span id="username">Игрок</span>!</div>
         <div class="grid">
-            <button class="btn btn-acc" id="btn-go-pet">🐱 Тамагочи</button>
-            <button class="btn btn-acc" id="btn-go-promo">🎁 Промокоды</button>
-            <button class="btn btn-out" id="btn-go-admins">👤 Админы</button>
-            <button class="btn btn-out" id="btn-go-casino" style="display: none;">🎰 Казино</button>
+            <button class="btn btn-acc" onclick="goTo('pet')">🐱 Тамагочи</button>
+            <button class="btn btn-acc" onclick="goTo('promo')">🎁 Промокоды</button>
+            <button class="btn btn-out" onclick="goTo('admins')">👤 Админы</button>
+            <button class="btn btn-out" id="main-casino-btn" onclick="goTo('casino')" style="display: none;">🎰 Казино</button>
         </div>
         <div class="grid">
             <div class="stat-box"><div class="title">Монеты</div><div class="value" style="color: var(--gold);">🪙 <span id="coin-main">0</span></div></div>
@@ -97,26 +93,26 @@
                 <div class="bar-label"><span>⭐ Опыт (Ур. <span id="level-main">1</span>)</span> <span id="xp-main">0/100</span></div>
                 <div class="bar-bg"><div class="bar-fill" id="xp-bar" style="background: #9C27B0; width: 0%;"></div></div>
             </div>
-            <button class="btn btn-acc" id="btn-work" style="margin-top: 15px;">Поработать (+1 🪙)</button>
+            <button class="btn btn-acc" onclick="work()" style="margin-top: 15px;">Поработать (+1 🪙)</button>
         </div>
         
         <div class="shop-tabs">
-            <button class="shop-tab active" id="btn-tab-acc">Одежда</button>
-            <button class="shop-tab" id="btn-tab-food">Еда</button>
+            <button class="shop-tab active" onclick="shopTab('acc', this)">Одежда</button>
+            <button class="shop-tab" onclick="shopTab('food', this)">Еда</button>
         </div>
         
         <div id="shop-accessories" class="shop-grid active"><div id="acc-container" style="display: contents;"></div></div>
         <div id="acc-pagination" class="pagination" style="display: none;">
-            <button class="pag-btn" id="btn-acc-prev">Назад</button>
+            <button class="pag-btn" onclick="changePage('acc', -1)">Назад</button>
             <span style="font-size: 12px; font-weight:bold;">Стр. <span id="acc-page">1</span></span>
-            <button class="pag-btn" id="btn-acc-next">Вперед</button>
+            <button class="pag-btn" onclick="changePage('acc', 1)">Вперед</button>
         </div>
         
         <div id="shop-food" class="shop-grid"><div id="food-container" style="display: contents;"></div></div>
         <div id="food-pagination" class="pagination" style="display: none;">
-            <button class="pag-btn" id="btn-food-prev">Назад</button>
+            <button class="pag-btn" onclick="changePage('food', -1)">Назад</button>
             <span style="font-size: 12px; font-weight:bold;">Стр. <span id="food-page">1</span></span>
-            <button class="pag-btn" id="btn-food-next">Вперед</button>
+            <button class="pag-btn" onclick="changePage('food', 1)">Вперед</button>
         </div>
     </div>
 
@@ -127,7 +123,7 @@
                 <div id="slot1" class="slot">🍒</div><div id="slot2" class="slot">🍋</div><div id="slot3" class="slot">🔔</div>
             </div>
             <input type="number" id="bet-input" class="bet-input" value="5" min="5">
-            <button class="btn btn-acc" id="btn-spin" style="background: var(--gold);">КРУТИТЬ 🎰</button>
+            <button class="btn btn-acc" onclick="spin()" style="background: var(--gold);">КРУТИТЬ 🎰</button>
         </div>
     </div>
 
@@ -140,168 +136,174 @@
         <h1>Промокоды</h1>
         <div class="card">
             <input type="text" id="promo-input" placeholder="Введите код..." style="width: 100%; padding: 15px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: white; margin-bottom: 10px;">
-            <button class="btn btn-acc" id="btn-promo">Активировать</button>
+            <button class="btn btn-acc" onclick="checkPromo()">Активировать</button>
             <div id="promo-result" style="text-align: center; font-weight: bold; margin-top: 15px;"></div>
         </div>
     </div>
 
     <div class="nav-bar">
-        <button class="nav-btn show" id="nav-main"><span class="icon">🏠</span><span>Главная</span></button>
-        <button class="nav-btn show" id="nav-pet"><span class="icon">🐱</span><span>Тамагочи</span></button>
-        <button class="nav-btn" id="nav-casino"><span class="icon">🎰</span><span>Казино</span></button>
-        <button class="nav-btn show" id="nav-promo"><span class="icon">🎁</span><span>Промо</span></button>
+        <button class="nav-btn active" id="nav-main" onclick="goTo('main')"><span class="icon">🏠</span><span>Главная</span></button>
+        <button class="nav-btn" id="nav-pet" onclick="goTo('pet')"><span class="icon">🐱</span><span>Тамагочи</span></button>
+        <button class="nav-btn" id="nav-casino" onclick="goTo('casino')" style="display: none;"><span class="icon">🎰</span><span>Казино</span></button>
+        <button class="nav-btn" id="nav-promo" onclick="goTo('promo')"><span class="icon">🎁</span><span>Промо</span></button>
     </div>
 
     <script>
-        window.addEventListener('load', function() {
-            let coins = parseInt(localStorage.getItem('coins') || '0');
-            let bills = parseInt(localStorage.getItem('bills') || '0');
-            let xp = parseInt(localStorage.getItem('xp') || '0');
-            let lvl = parseInt(localStorage.getItem('level') || '1');
-            let hunger = parseInt(localStorage.getItem('hunger') || '100');
-            let bought = JSON.parse(localStorage.getItem('bought') || '[]');
-            let equipped = localStorage.getItem('equipped') || '';
-            let pageAcc = 1, pageFood = 1;
+        var coins = parseInt(localStorage.getItem('coins') || '0');
+        var bills = parseInt(localStorage.getItem('bills') || '0');
+        var xp = parseInt(localStorage.getItem('xp') || '0');
+        var lvl = parseInt(localStorage.getItem('level') || '1');
+        var hunger = parseInt(localStorage.getItem('hunger') || '100');
+        var bought = JSON.parse(localStorage.getItem('bought') || '[]');
+        var equipped = localStorage.getItem('equipped') || '';
+        var pageAcc = 1, pageFood = 1;
 
-            const accEmojis = ['🎩', '👑', '🕶️', '🎀', '🧢', '🎓', '👒', '🪖', '👓', '🥽'];
-            const foodEmojis = ['🍎', '🍔', '🍰', '🍕', '🍣', '🍜', '🍩', '🍪', '🍫', '🍿'];
+        var accEmojis = ['🎩', '👑', '🕶️', '🎀', '🧢', '🎓', '👒', '🪖', '👓', '🥽'];
+        var foodEmojis = ['🍎', '🍔', '🍰', '🍕', '🍣', '🍜', '🍩', '🍪', '🍫', '🍿'];
 
-            function save() {
-                localStorage.setItem('coins', coins); localStorage.setItem('bills', bills);
-                localStorage.setItem('xp', xp); localStorage.setItem('level', lvl);
-                localStorage.setItem('hunger', hunger); localStorage.setItem('bought', JSON.stringify(bought));
-                localStorage.setItem('equipped', equipped);
+        function save() {
+            localStorage.setItem('coins', coins); localStorage.setItem('bills', bills);
+            localStorage.setItem('xp', xp); localStorage.setItem('level', lvl);
+            localStorage.setItem('hunger', hunger); localStorage.setItem('bought', JSON.stringify(bought));
+            localStorage.setItem('equipped', equipped);
+        }
+
+        function updateUI() {
+            document.getElementById('coin-main').textContent = coins;
+            document.getElementById('bill-main').textContent = bills;
+            document.getElementById('level-main').textContent = lvl;
+            document.getElementById('xp-main').textContent = xp + '/100';
+            
+            document.getElementById('hunger-text').textContent = hunger + '%';
+            var hb = document.getElementById('hunger-bar');
+            hb.style.width = hunger + '%';
+            hb.style.backgroundColor = hunger > 70 ? '#c4ff0d' : (hunger > 30 ? '#ffd700' : '#ff4d4d');
+            document.getElementById('xp-bar').style.width = Math.min(100, xp) + '%';
+
+            // Проверка на 100 лвл для казино
+            if (lvl >= 100) {
+                document.getElementById('main-casino-btn').style.display = 'flex';
+                document.getElementById('nav-casino').style.display = 'flex';
+            } else {
+                document.getElementById('main-casino-btn').style.display = 'none';
+                document.getElementById('nav-casino').style.display = 'none';
             }
+            save();
+        }
 
-            function updateUI() {
-                document.getElementById('coin-main').textContent = coins;
-                document.getElementById('bill-main').textContent = bills;
-                document.getElementById('level-main').textContent = lvl;
-                document.getElementById('xp-main').textContent = xp + '/100';
+        function goTo(id) {
+            var tabs = document.querySelectorAll('.tab-content');
+            for (var i = 0; i < tabs.length; i++) tabs[i].classList.remove('active');
+            document.getElementById('tab-' + id).classList.add('active');
+            
+            var btns = document.querySelectorAll('.nav-btn');
+            for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+            var activeBtn = document.getElementById('nav-' + id);
+            if(activeBtn) activeBtn.classList.add('active');
+        }
+
+        function shopTab(type, btn) {
+            var tabs = document.querySelectorAll('.shop-tab');
+            for(var i=0; i<tabs.length; i++) tabs[i].classList.remove('active');
+            btn.classList.add('active');
+
+            document.getElementById('shop-accessories').classList.remove('active');
+            document.getElementById('shop-food').classList.remove('active');
+            document.getElementById('shop-' + type).classList.add('active');
+        }
+
+        function renderShop() {
+            var c1 = document.getElementById('acc-container'); c1.innerHTML = '';
+            for(var i=(pageAcc-1)*10; i<pageAcc*10; i++) {
+                if(i>=100) break;
+                var price = 10 + (i*2);
+                c1.innerHTML += '<div class="shop-item"><div class="icon">' + accEmojis[i%10] + '</div><div class="name">Акссессуар ' + (i+1) + '</div><div class="price">' + price + ' 🪙</div><button class="btn btn-out" onclick="buyItem(\'acc_' + i + '\', ' + price + ')">Купить</button></div>';
+            }
+            document.getElementById('acc-pagination').style.display = 'flex';
+            document.getElementById('acc-page').textContent = pageAcc;
+
+            var c2 = document.getElementById('food-container'); c2.innerHTML = '';
+            for(var i=(pageFood-1)*10; i<pageFood*10; i++) {
+                if(i>=100) break;
+                var price = 5 + (i*1);
+                c2.innerHTML += '<div class="shop-item"><div class="icon">' + foodEmojis[i%10] + '</div><div class="name">Еда ' + (i+1) + '</div><div class="price">' + price + ' 🪙</div><button class="btn btn-out" onclick="buyFood(' + price + ', ' + (10+(i%20)) + ')">Купить</button></div>';
+            }
+            document.getElementById('food-pagination').style.display = 'flex';
+            document.getElementById('food-page').textContent = pageFood;
+        }
+
+        function changePage(type, dir) {
+            if(type === 'acc') { if((pageAcc===1&&dir===-1)||(pageAcc===10&&dir===1)) return; pageAcc+=dir; renderShop(); }
+            else { if((pageFood===1&&dir===-1)||(pageFood===10&&dir===1)) return; pageFood+=dir; renderShop(); }
+        }
+
+        function work() {
+            coins++; xp+=10;
+            if(xp>=100) { xp-=100; lvl++; bills+=10; alert('Новый уровень ' + lvl + '! +10 💵'); }
+            updateUI();
+        }
+
+        function buyItem(id, price) {
+            if(bought.includes(id)) { equipped = (equipped===id)?'':id; updateUI(); return; }
+            if(coins>=price) { coins-=price; bought.push(id); equipped=id; updateUI(); alert("Куплено!"); }
+            else alert("Мало монет!");
+        }
+
+        function buyFood(price, feed) {
+            if(coins>=price) { coins-=price; hunger=Math.min(100, hunger+feed); updateUI(); alert("Ням!"); }
+            else alert("Мало монет!");
+        }
+
+        var isSpinning = false;
+        function spin() {
+            if (isSpinning) return;
+            var bet = parseInt(document.getElementById('bet-input').value);
+            if(bills<bet || bet<5) return alert("Мало купюр или ставка < 5!");
+            
+            bills-=bet; updateUI();
+            isSpinning = true;
+            
+            var s = ['🍒','🍋','🔔','💎','7️⃣'];
+            var s1=document.getElementById('slot1'), s2=document.getElementById('slot2'), s3=document.getElementById('slot3');
+            
+            var int1 = setInterval(function() { s1.textContent = s[Math.floor(Math.random()*s.length)]; }, 50);
+            var int2 = setInterval(function() { s2.textContent = s[Math.floor(Math.random()*s.length)]; }, 60);
+            var int3 = setInterval(function() { s3.textContent = s[Math.floor(Math.random()*s.length)]; }, 70);
+
+            setTimeout(function() { clearInterval(int1); }, 1000);
+            setTimeout(function() { clearInterval(int2); }, 1500);
+            setTimeout(function() { 
+                clearInterval(int3); 
+                isSpinning = false;
                 
-                document.getElementById('hunger-text').textContent = hunger + '%';
-                const hb = document.getElementById('hunger-bar');
-                hb.style.width = hunger + '%';
-                hb.style.backgroundColor = hunger > 70 ? '#c4ff0d' : (hunger > 30 ? '#ffd700' : '#ff4d4d');
-                document.getElementById('xp-bar').style.width = Math.min(100, xp) + '%';
-
-                if (lvl >= 100) {
-                    document.getElementById('btn-go-casino').style.display = 'flex';
-                    document.getElementById('nav-casino').classList.add('show');
-                } else {
-                    document.getElementById('btn-go-casino').style.display = 'none';
-                    document.getElementById('nav-casino').classList.remove('show');
+                if(s1.textContent===s2.textContent && s2.textContent===s3.textContent) { 
+                    bills+=bet*10; alert("🎉 ДЖЕКПОТ x10!"); 
                 }
-                
-                save();
-            }
-
-            function goTo(id) {
-                document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-                document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
-                document.getElementById('tab-' + id).classList.add('active');
-                const activeBtn = document.getElementById('nav-' + id);
-                if(activeBtn) activeBtn.classList.add('active');
-            }
-
-            document.getElementById('nav-main').addEventListener('click', () => goTo('main'));
-            document.getElementById('nav-pet').addEventListener('click', () => goTo('pet'));
-            document.getElementById('nav-casino').addEventListener('click', () => goTo('casino'));
-            document.getElementById('nav-promo').addEventListener('click', () => goTo('promo'));
-
-            document.getElementById('btn-go-pet').addEventListener('click', () => goTo('pet'));
-            document.getElementById('btn-go-promo').addEventListener('click', () => goTo('promo'));
-            document.getElementById('btn-go-casino').addEventListener('click', () => goTo('casino'));
-            document.getElementById('btn-go-admins').addEventListener('click', () => goTo('admins'));
-
-            function shopTab(type) {
-                document.getElementById('btn-tab-acc').classList.remove('active');
-                document.getElementById('btn-tab-food').classList.remove('active');
-                document.getElementById('shop-accessories').classList.remove('active');
-                document.getElementById('shop-food').classList.remove('active');
-                if(type === 'acc') {
-                    document.getElementById('btn-tab-acc').classList.add('active');
-                    document.getElementById('shop-accessories').classList.add('active');
-                } else {
-                    document.getElementById('btn-tab-food').classList.add('active');
-                    document.getElementById('shop-food').classList.add('active');
+                else if(s1.textContent===s2.textContent || s2.textContent===s3.textContent || s1.textContent===s3.textContent) { 
+                    bills+=bet*2; alert("✨ Два совпадения! x2"); 
                 }
-            }
-            document.getElementById('btn-tab-acc').addEventListener('click', () => shopTab('acc'));
-            document.getElementById('btn-tab-food').addEventListener('click', () => shopTab('food'));
-
-            function renderShop() {
-                const c1 = document.getElementById('acc-container'); c1.innerHTML = '';
-                for(let i=(pageAcc-1)*10; i<pageAcc*10; i++) {
-                    if(i>=100) break;
-                    const price = 10 + (i*2);
-                    c1.innerHTML += `<div class="shop-item"><div class="icon">${accEmojis[i%10]}</div><div class="name">Акссессуар ${i+1}</div><div class="price">${price} 🪙</div><button class="btn btn-out buy-acc-btn" data-id="acc_${i}" data-price="${price}">Купить</button></div>`;
-                }
-                document.getElementById('acc-pagination').style.display = 'flex';
-                document.getElementById('acc-page').textContent = pageAcc;
-
-                const c2 = document.getElementById('food-container'); c2.innerHTML = '';
-                for(let i=(pageFood-1)*10; i<pageFood*10; i++) {
-                    if(i>=100) break;
-                    const price = 5 + (i*1);
-                    c2.innerHTML += `<div class="shop-item"><div class="icon">${foodEmojis[i%10]}</div><div class="name">Еда ${i+1}</div><div class="price">${price} 🪙</div><button class="btn btn-out buy-food-btn" data-price="${price}" data-feed="${10+(i%20)}">Купить</button></div>`;
-                }
-                document.getElementById('food-pagination').style.display = 'flex';
-                document.getElementById('food-page').textContent = pageFood;
-
-                document.querySelectorAll('.buy-acc-btn').forEach(btn => {
-                    btn.addEventListener('click', function() { buyItem(this.getAttribute('data-id'), parseInt(this.getAttribute('data-price'))); });
-                });
-                document.querySelectorAll('.buy-food-btn').forEach(btn => {
-                    btn.addEventListener('click', function() { buyFood(parseInt(this.getAttribute('data-price')), parseInt(this.getAttribute('data-feed'))); });
-                });
-            }
-
-            document.getElementById('btn-acc-prev').addEventListener('click', () => { if (pageAcc > 1) { pageAcc--; renderShop(); } });
-            document.getElementById('btn-acc-next').addEventListener('click', () => { if (pageAcc < 10) { pageAcc++; renderShop(); } });
-            document.getElementById('btn-food-prev').addEventListener('click', () => { if (pageFood > 1) { pageFood--; renderShop(); } });
-            document.getElementById('btn-food-next').addEventListener('click', () => { if (pageFood < 10) { pageFood++; renderShop(); } });
-
-            document.getElementById('btn-work').addEventListener('click', () => {
-                coins++; xp+=10;
-                if(xp>=100) { xp-=100; lvl++; bills+=10; alert(`Новый уровень ${lvl}! +10 💵`); }
+                else { alert("😔 Проигрыш..."); }
                 updateUI();
-            });
+            }, 2000);
+        }
 
-            let isSpinning = false;
-            document.getElementById('btn-spin').addEventListener('click', () => {
-                if (isSpinning) return;
-                let bet = parseInt(document.getElementById('bet-input').value);
-                if(bills<bet || bet<5) return alert("Мало купюр или ставка < 5!");
-                
-                bills-=bet; updateUI();
-                isSpinning = true;
-                
-                const s = ['🍒','🍋','🔔','💎','7️⃣'];
-                const s1=document.getElementById('slot1'), s2=document.getElementById('slot2'), s3=document.getElementById('slot3');
-                
-                let int1 = setInterval(() => { s1.textContent = s[Math.floor(Math.random()*s.length)]; }, 50);
-                let int2 = setInterval(() => { s2.textContent = s[Math.floor(Math.random()*s.length)]; }, 60);
-                let int3 = setInterval(() => { s3.textContent = s[Math.floor(Math.random()*s.length)]; }, 70);
+        function checkPromo() {
+            var val = document.getElementById('promo-input').value.toLowerCase();
+            var res = document.getElementById('promo-result');
+            if(val === 'admin_999999999999') { coins+=999999999999; bills+=999999999999; res.textContent="АДМИН!"; res.style.color="var(--acc)"; }
+            else if(val === '1000 купюр') { bills+=1000; res.textContent="+1000 💵"; res.style.color="var(--acc)"; }
+            else { res.textContent="Не найден"; res.style.color="#ff4d4d"; }
+            updateUI();
+        }
 
-                setTimeout(() => { clearInterval(int1); }, 1000);
-                setTimeout(() => { clearInterval(int2); }, 1500);
-                setTimeout(() => { 
-                    clearInterval(int3); 
-                    isSpinning = false;
-                    
-                    if(s1.textContent===s2.textContent && s2.textContent===s3.textContent) { 
-                        bills+=bet*10; alert("🎉 ДЖЕКПОТ x10!"); 
-                    }
-                    else if(s1.textContent===s2.textContent || s2.textContent===s3.textContent || s1.textContent===s3.textContent) { 
-                        bills+=bet*2; alert("✨ Два совпадения! x2"); 
-                    }
-                    else { alert("😔 Проигрыш..."); }
-                    updateUI();
-                }, 2000);
-            });
-
-            document.getElementById('btn-promo').addEventListener('click', () => {
-                const val = document.getElementById('promo-input').value.toLowerCase();
-                const res = document.getElementById('promo-result');
-                if(val === 'admin_999999999999') { coins+=999999999999; bills+=999999999999; res.textContent="АДМИН!"; res.style.color=
+        try { Telegram.WebApp.ready(); Telegram.WebApp.expand(); } catch(e){}
+        try {
+            var user = Telegram.WebApp.initDataUnsafe ? Telegram.WebApp.initDataUnsafe.user : null;
+            if (user && user.first_name) document.getElementById('username').textContent = user.first_name;
+        } catch(e){}
+        
+        updateUI();
+        renderShop();
+    </script>
+</body>
+</html>
