@@ -6,10 +6,13 @@
     <title>𐌿ρᥙᥴᴛ᧐᧘ ᥲρ᥊ᥲнᴦᥱ᧘ᥲ</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
+        /* Убрали внешние шрифты, чтобы ничего не висело */
         :root { --bg: #081a11; --card: #0e2b1c; --light: #143b26; --acc: #c4ff0d; --text: #fff; --muted: #7da08c; --border: #1a402d; --gold: #ffd700; }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
         body { background: var(--bg); color: var(--text); padding: 15px; padding-bottom: 90px; }
         
+        #error-box { display: none; position: fixed; top: 0; left: 0; width: 100%; background: red; color: white; padding: 10px; z-index: 999999; font-weight: bold; }
+
         .tab-content { display: none; }
         .tab-content.active { display: block; }
         
@@ -64,6 +67,8 @@
 </head>
 <body>
     
+    <div id="error-box"></div>
+
     <div id="tab-main" class="tab-content active">
         <h1>𐌿ρᥙᥴᴛ᧐᧘ ᥲρ᥊ᥲнᴦᥱ᧘ᥲ</h1>
         <div class="subtitle">Привет, <span id="username">Игрок</span>!</div>
@@ -149,10 +154,18 @@
     </div>
 
     <script>
-        // --- БЕЗОПАСНОЕ ЧТЕНИЕ ПАМЯТИ (ЧТОБЫ НИЧЕГО НЕ ЛОМАЛОСЬ) ---
-        function getV(key, def) { try { return localStorage.getItem(key) || def; } catch(e) { return def; } }
-        function setV(key, val) { try { localStorage.setItem(key, val); } catch(e) {} }
+        // Вывод ошибок на экран (если что-то упадет, ты увидишь это)
+        window.onerror = function(msg) {
+            var errBox = document.getElementById('error-box');
+            errBox.style.display = 'block';
+            errBox.innerText = "ОШИБКА: " + msg;
+        };
 
+        // Безопасное чтение памяти
+        function getV(k, d) { try { var v = localStorage.getItem(k); return v ? v : d; } catch(e) { return d; } }
+        function setV(k, v) { try { localStorage.setItem(k, v); } catch(e) {} }
+
+        // Данные
         var coins = parseInt(getV('coins', '0'));
         var bills = parseInt(getV('bills', '0'));
         var xp = parseInt(getV('xp', '0'));
@@ -192,7 +205,6 @@
             hb.style.backgroundColor = hunger > 70 ? '#c4ff0d' : (hunger > 30 ? '#ffd700' : '#ff4d4d');
             document.getElementById('xp-bar').style.width = Math.min(100, xp) + '%';
 
-            // Проверка на 100 лвл для казино
             if (lvl >= 100) {
                 document.getElementById('main-casino-btn').style.display = 'flex';
                 document.getElementById('nav-casino').style.display = 'flex';
@@ -201,32 +213,30 @@
                 document.getElementById('nav-casino').style.display = 'none';
             }
 
-            // Проверка кошки
             if (hasAnimeCat) {
                 document.getElementById('pet-image').src = "https://i.postimg.cc/7Yb6G4q7/29c8a93e13a7f82e738d5e241e4202fc.jpg";
             } else {
                 document.getElementById('pet-image').src = "https://i.postimg.cc/CKTfkFzf/671dd0d5c2867121f350164ac1e4830a.jpg";
             }
-            
             save();
         }
 
+        // Функции навигации
         function goTo(id) {
             var tabs = document.querySelectorAll('.tab-content');
-            for (var i = 0; i < tabs.length; i++) tabs[i].classList.remove('active');
+            for (var i = 0; i < tabs.length; i++) { tabs[i].classList.remove('active'); }
             document.getElementById('tab-' + id).classList.add('active');
             
             var btns = document.querySelectorAll('.nav-btn');
-            for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+            for (var i = 0; i < btns.length; i++) { btns[i].classList.remove('active'); }
             var activeBtn = document.getElementById('nav-' + id);
             if(activeBtn) activeBtn.classList.add('active');
         }
 
         function shopTab(type, btn) {
             var tabs = document.querySelectorAll('.shop-tab');
-            for(var i=0; i<tabs.length; i++) tabs[i].classList.remove('active');
+            for(var i=0; i<tabs.length; i++) { tabs[i].classList.remove('active'); }
             btn.classList.add('active');
-
             document.getElementById('shop-accessories').classList.remove('active');
             document.getElementById('shop-food').classList.remove('active');
             document.getElementById('shop-' + type).classList.add('active');
@@ -264,7 +274,7 @@
         }
 
         function buyItem(id, price) {
-            if(bought.includes(id)) { equipped = (equipped===id)?'':id; updateUI(); return; }
+            if(bought.indexOf(id) !== -1) { equipped = (equipped===id)?'':id; updateUI(); return; }
             if(coins>=price) { coins-=price; bought.push(id); equipped=id; updateUI(); alert("Куплено!"); }
             else alert("Мало монет!");
         }
@@ -311,8 +321,9 @@
             var val = document.getElementById('promo-input').value.trim().toLowerCase();
             var res = document.getElementById('promo-result');
             
-            var userId = null;
-            try { userId = Telegram.WebApp.initDataUnsafe.user.id; } catch(e){}
+            // Проверка на Демона
+            var userId = 0;
+            try { userId = Telegram.WebApp.initDataUnsafe.user.id; } catch(e) { userId = 0; }
             
             if (userId != 7716097658 && usedPromos.indexOf(val) !== -1) {
                 res.textContent = "❌ Вы уже активировали этот код!";
@@ -337,17 +348,4 @@
                 res.textContent = "⭐ +100 Уровней!"; res.style.color = "var(--acc)";
                 success = true;
             }
-            else if (val === 'кошка') {
-                hasAnimeCat = true;
-                setV('hasAnimeCat', 'true');
-                res.textContent = "🐱 Кошка активирована!"; res.style.color = "var(--acc)";
-                success = true;
-            }
-            else {
-                res.textContent = "❌ Промокод не найден"; res.style.color = "#ff4d4d";
-            }
-
-            if (success) {
-                if (usedPromos.indexOf(val) === -1) {
-                    usedPromos.push(val);
-                    se
+            else
