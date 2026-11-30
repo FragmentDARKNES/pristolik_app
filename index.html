@@ -149,30 +149,35 @@
     </div>
 
     <script>
-        // Данные
-        var coins = parseInt(localStorage.getItem('coins') || '0');
-        var bills = parseInt(localStorage.getItem('bills') || '0');
-        var xp = parseInt(localStorage.getItem('xp') || '0');
-        var lvl = parseInt(localStorage.getItem('level') || '1');
-        var hunger = parseInt(localStorage.getItem('hunger') || '100');
-        var bought = JSON.parse(localStorage.getItem('bought') || '[]');
-        var equipped = localStorage.getItem('equipped') || '';
+        // --- БЕЗОПАСНОЕ ЧТЕНИЕ ПАМЯТИ (ЧТОБЫ НИЧЕГО НЕ ЛОМАЛОСЬ) ---
+        function getV(key, def) { try { return localStorage.getItem(key) || def; } catch(e) { return def; } }
+        function setV(key, val) { try { localStorage.setItem(key, val); } catch(e) {} }
+
+        var coins = parseInt(getV('coins', '0'));
+        var bills = parseInt(getV('bills', '0'));
+        var xp = parseInt(getV('xp', '0'));
+        var lvl = parseInt(getV('level', '1'));
+        var hunger = parseInt(getV('hunger', '100'));
+        
+        var bought = [];
+        try { bought = JSON.parse(getV('bought', '[]')); } catch(e) { bought = []; }
+        
+        var usedPromos = [];
+        try { usedPromos = JSON.parse(getV('usedPromos', '[]')); } catch(e) { usedPromos = []; }
+        
+        var equipped = getV('equipped', '');
+        var hasAnimeCat = getV('hasAnimeCat', 'false') === 'true';
+        
         var pageAcc = 1, pageFood = 1;
-        
-        // Одноразовые промокоды
-        var usedPromos = JSON.parse(localStorage.getItem('usedPromos') || '[]');
-        
-        // Проверка кошки
-        var hasAnimeCat = localStorage.getItem('hasAnimeCat') === 'true';
 
         var accEmojis = ['🎩', '👑', '🕶️', '🎀', '🧢', '🎓', '👒', '🪖', '👓', '🥽'];
         var foodEmojis = ['🍎', '🍔', '🍰', '🍕', '🍣', '🍜', '🍩', '🍪', '🍫', '🍿'];
 
         function save() {
-            localStorage.setItem('coins', coins); localStorage.setItem('bills', bills);
-            localStorage.setItem('xp', xp); localStorage.setItem('level', lvl);
-            localStorage.setItem('hunger', hunger); localStorage.setItem('bought', JSON.stringify(bought));
-            localStorage.setItem('equipped', equipped);
+            setV('coins', coins); setV('bills', bills);
+            setV('xp', xp); setV('level', lvl);
+            setV('hunger', hunger); setV('bought', JSON.stringify(bought));
+            setV('equipped', equipped); setV('usedPromos', JSON.stringify(usedPromos));
         }
 
         function updateUI() {
@@ -306,12 +311,10 @@
             var val = document.getElementById('promo-input').value.trim().toLowerCase();
             var res = document.getElementById('promo-result');
             
-            // Получаем ID пользователя Telegram (если открыто в WebApp)
             var userId = null;
             try { userId = Telegram.WebApp.initDataUnsafe.user.id; } catch(e){}
             
-            // Если это НЕ Демон (7716097658) и код уже использован
-            if (userId != 7716097658 && usedPromos.includes(val)) {
+            if (userId != 7716097658 && usedPromos.indexOf(val) !== -1) {
                 res.textContent = "❌ Вы уже активировали этот код!";
                 res.style.color = "#ff4d4d";
                 return;
@@ -336,7 +339,7 @@
             }
             else if (val === 'кошка') {
                 hasAnimeCat = true;
-                localStorage.setItem('hasAnimeCat', 'true');
+                setV('hasAnimeCat', 'true');
                 res.textContent = "🐱 Кошка активирована!"; res.style.color = "var(--acc)";
                 success = true;
             }
@@ -345,5 +348,6 @@
             }
 
             if (success) {
-                // Если кода нет в списке использованных — добавляем
-            
+                if (usedPromos.indexOf(val) === -1) {
+                    usedPromos.push(val);
+                    se
