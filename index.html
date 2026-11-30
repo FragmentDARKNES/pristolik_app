@@ -149,6 +149,7 @@
     </div>
 
     <script>
+        // Данные
         var coins = parseInt(localStorage.getItem('coins') || '0');
         var bills = parseInt(localStorage.getItem('bills') || '0');
         var xp = parseInt(localStorage.getItem('xp') || '0');
@@ -157,6 +158,12 @@
         var bought = JSON.parse(localStorage.getItem('bought') || '[]');
         var equipped = localStorage.getItem('equipped') || '';
         var pageAcc = 1, pageFood = 1;
+        
+        // Одноразовые промокоды
+        var usedPromos = JSON.parse(localStorage.getItem('usedPromos') || '[]');
+        
+        // Проверка кошки
+        var hasAnimeCat = localStorage.getItem('hasAnimeCat') === 'true';
 
         var accEmojis = ['🎩', '👑', '🕶️', '🎀', '🧢', '🎓', '👒', '🪖', '👓', '🥽'];
         var foodEmojis = ['🍎', '🍔', '🍰', '🍕', '🍣', '🍜', '🍩', '🍪', '🍫', '🍿'];
@@ -188,6 +195,14 @@
                 document.getElementById('main-casino-btn').style.display = 'none';
                 document.getElementById('nav-casino').style.display = 'none';
             }
+
+            // Проверка кошки
+            if (hasAnimeCat) {
+                document.getElementById('pet-image').src = "https://i.postimg.cc/7Yb6G4q7/29c8a93e13a7f82e738d5e241e4202fc.jpg";
+            } else {
+                document.getElementById('pet-image').src = "https://i.postimg.cc/CKTfkFzf/671dd0d5c2867121f350164ac1e4830a.jpg";
+            }
+            
             save();
         }
 
@@ -288,22 +303,47 @@
         }
 
         function checkPromo() {
-            var val = document.getElementById('promo-input').value.toLowerCase();
+            var val = document.getElementById('promo-input').value.trim().toLowerCase();
             var res = document.getElementById('promo-result');
-            if(val === 'admin_999999999999') { coins+=999999999999; bills+=999999999999; res.textContent="АДМИН!"; res.style.color="var(--acc)"; }
-            else if(val === '1000 купюр') { bills+=1000; res.textContent="+1000 💵"; res.style.color="var(--acc)"; }
-            else { res.textContent="Не найден"; res.style.color="#ff4d4d"; }
-            updateUI();
-        }
+            
+            // Получаем ID пользователя Telegram (если открыто в WebApp)
+            var userId = null;
+            try { userId = Telegram.WebApp.initDataUnsafe.user.id; } catch(e){}
+            
+            // Если это НЕ Демон (7716097658) и код уже использован
+            if (userId != 7716097658 && usedPromos.includes(val)) {
+                res.textContent = "❌ Вы уже активировали этот код!";
+                res.style.color = "#ff4d4d";
+                return;
+            }
 
-        try { Telegram.WebApp.ready(); Telegram.WebApp.expand(); } catch(e){}
-        try {
-            var user = Telegram.WebApp.initDataUnsafe ? Telegram.WebApp.initDataUnsafe.user : null;
-            if (user && user.first_name) document.getElementById('username').textContent = user.first_name;
-        } catch(e){}
-        
-        updateUI();
-        renderShop();
-    </script>
-</body>
-</html>
+            var success = false;
+
+            if (val === 'admin_999999999999') {
+                coins += 999999999999; bills += 999999999999;
+                res.textContent = "👑 АДМИН!"; res.style.color = "var(--acc)";
+                success = true;
+            } 
+            else if (val === '1000 купюр') {
+                bills += 1000;
+                res.textContent = "💵 +1000 купюр!"; res.style.color = "var(--acc)";
+                success = true;
+            }
+            else if (val === 'лвл+100') {
+                lvl += 100;
+                res.textContent = "⭐ +100 Уровней!"; res.style.color = "var(--acc)";
+                success = true;
+            }
+            else if (val === 'кошка') {
+                hasAnimeCat = true;
+                localStorage.setItem('hasAnimeCat', 'true');
+                res.textContent = "🐱 Кошка активирована!"; res.style.color = "var(--acc)";
+                success = true;
+            }
+            else {
+                res.textContent = "❌ Промокод не найден"; res.style.color = "#ff4d4d";
+            }
+
+            if (success) {
+                // Если кода нет в списке использованных — добавляем
+            
