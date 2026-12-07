@@ -7,91 +7,60 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: var(--tg-theme-bg-color, #0a0f0a);
-      --card: var(--tg-theme-secondary-bg-color, #121a12);
-      --text: var(--tg-theme-text-color, #e8f0e8);
-      --hint: var(--tg-theme-hint-color, #7a8f7a);
-      --accent: var(--tg-theme-button-color, #c4ff0d);
-      --accent-text: var(--tg-theme-button-text-color, #000);
-      --border: rgba(255,255,255,0.06);
-      --gold: #ffd700;
-      --danger: #ff5252;
+      --bg: #0a0f0a; --card: #121a12; --text: #e8f0e8; --hint: #7a8f7a;
+      --accent: #c4ff0d; --border: rgba(255,255,255,0.06); --gold: #ffd700; --danger: #ff5252;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: var(--bg); color: var(--text); padding: 16px; padding-bottom: 96px; min-height: 100vh; }
+    body { background: var(--bg); color: var(--text); padding: 16px; padding-bottom: 96px; min-height: 100vh; overflow-x: hidden; position: relative; }
 
+    /* Новогодний снег */
+    #snow { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+    .snowflake { position: absolute; color: #fff; font-size: 1.2em; opacity: 0.7; animation: fall linear infinite; }
+    @keyframes fall { to { transform: translateY(100vh); } }
+
+    .tab, .nav, .modal-content { position: relative; z-index: 2; }
     .tab { display: none; animation: fadeUp 0.25s ease; }
     .tab.active { display: block; }
     @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
-    h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 4px; }
+    h1 { font-size: 22px; font-weight: 800; margin-bottom: 4px; text-shadow: 0 2px 10px rgba(196,255,13,0.3); }
     h2 { font-size: 18px; font-weight: 700; margin-bottom: 12px; }
     .subtitle { font-size: 13px; color: var(--hint); margin-bottom: 16px; }
 
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 18px;
-      margin-bottom: 12px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
-      backdrop-filter: blur(12px);
-    }
-
-    .btn {
-      width: 100%; padding: 15px; border: none; border-radius: 14px;
-      font-size: 15px; font-weight: 700; cursor: pointer;
-      transition: transform 0.1s, opacity 0.2s;
-      display: flex; justify-content: center; align-items: center; gap: 8px;
-    }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 18px; margin-bottom: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.25); backdrop-filter: blur(12px); }
+    .btn { width: 100%; padding: 15px; border: none; border-radius: 14px; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px; transition: transform 0.1s; }
     .btn:active { transform: scale(0.97); }
-    .btn-primary { background: var(--accent); color: var(--accent-text); }
+    .btn-primary { background: var(--accent); color: #000; }
     .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
     .btn-sm { padding: 10px 14px; font-size: 13px; width: auto; border-radius: 10px; }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-
     .stat { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; }
     .stat-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--hint); font-weight: 700; margin-bottom: 6px; }
     .stat-value { font-size: 22px; font-weight: 800; }
     .stat-value.gold { color: var(--gold); }
     .stat-value.accent { color: var(--accent); }
 
-    .avatar { width: 120px; height: 120px; border-radius: 50%; border: 3px solid var(--accent); object-fit: cover; margin: 0 auto 14px; display: block; box-shadow: 0 0 30px rgba(196,255,13,0.15); }
-
+    .avatar { width: 120px; height: 120px; border-radius: 50%; border: 3px solid var(--accent); object-fit: cover; margin: 0 auto 14px; display: block; box-shadow: 0 0 30px rgba(196,255,13,0.2); }
     .bar { margin-bottom: 12px; }
     .bar-head { display: flex; justify-content: space-between; font-size: 11px; color: var(--hint); font-weight: 700; margin-bottom: 6px; }
     .bar-track { height: 8px; background: rgba(255,255,255,0.08); border-radius: 8px; overflow: hidden; }
     .bar-fill { height: 100%; border-radius: 8px; transition: width 0.4s ease; }
 
-    .nav {
-      position: fixed; bottom: 0; left: 0; width: 100%;
-      background: rgba(10,15,10,0.92); backdrop-filter: blur(16px);
-      display: flex; justify-content: space-around;
-      padding: 10px 6px calc(10px + env(safe-area-inset-bottom));
-      border-top: 1px solid var(--border); z-index: 999;
-    }
-    .nav-btn {
-      background: none; border: none; color: var(--hint);
-      font-size: 10px; font-weight: 700; cursor: pointer;
-      display: flex; flex-direction: column; align-items: center; gap: 4px;
-      padding: 4px 8px; border-radius: 10px; transition: color 0.2s;
-    }
+    .nav { position: fixed; bottom: 0; left: 0; width: 100%; background: rgba(10,15,10,0.95); backdrop-filter: blur(16px); display: flex; justify-content: space-around; padding: 10px 6px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--border); z-index: 999; }
+    .nav-btn { background: none; border: none; color: var(--hint); font-size: 10px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; }
     .nav-btn .icon { font-size: 20px; }
     .nav-btn.active { color: var(--accent); }
 
     .shop-tabs { display: flex; gap: 8px; margin-bottom: 14px; background: var(--card); padding: 4px; border-radius: 14px; border: 1px solid var(--border); }
-    .shop-tab { flex: 1; padding: 10px; border-radius: 10px; border: none; background: transparent; color: var(--hint); font-weight: 700; font-size: 13px; cursor: pointer; transition: 0.2s; }
-    .shop-tab.active { background: var(--accent); color: var(--accent-text); }
-
+    .shop-tab { flex: 1; padding: 10px; border-radius: 10px; border: none; background: transparent; color: var(--hint); font-weight: 700; font-size: 13px; cursor: pointer; }
+    .shop-tab.active { background: var(--accent); color: #000; }
     .shop-grid { display: none; grid-template-columns: 1fr 1fr; gap: 10px; }
     .shop-grid.active { display: grid; }
     .shop-item { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; align-items: center; text-align: center; }
     .shop-item .icon { font-size: 28px; margin-bottom: 6px; }
     .shop-item .name { font-size: 12px; font-weight: 600; margin-bottom: 4px; height: 32px; overflow: hidden; }
     .shop-item .price { color: var(--gold); font-weight: 800; margin-bottom: 10px; font-size: 14px; }
-
     .pagination { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; }
     .pag-btn { background: var(--card); border: 1px solid var(--border); color: var(--accent); padding: 8px 16px; border-radius: 10px; font-weight: 700; cursor: pointer; }
 
@@ -100,13 +69,56 @@
     .slot { font-size: 46px; transition: transform 0.05s; }
     .bet-input { padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); width: 110px; text-align: center; font-size: 18px; margin: 0 auto 14px; display: block; }
     .promo-input { width: 100%; padding: 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); margin-bottom: 10px; font-size: 15px; }
+
+    /* Модальное окно Терминала */
+    .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 9999; justify-content: center; align-items: center; padding: 15px; }
+    .modal.active { display: flex; }
+    .terminal { width: 100%; max-width: 500px; height: 80vh; background: #000; border: 2px solid #0f0; border-radius: 10px; display: flex; flex-direction: column; box-shadow: 0 0 20px rgba(0,255,0,0.3); font-family: 'Courier New', monospace; }
+    .term-header { background: #050505; color: #0f0; padding: 10px; font-weight: bold; border-bottom: 1px solid #0f0; display: flex; justify-content: space-between; }
+    .term-body { flex: 1; overflow-y: auto; padding: 10px; color: #0f0; font-size: 13px; line-height: 1.4; white-space: pre-wrap; }
+    .term-input-line { display: flex; background: #000; border-top: 1px solid #0f0; padding: 10px; }
+    .term-prompt { color: #0f0; margin-right: 8px; }
+    .term-input { flex: 1; background: transparent; border: none; color: #0f0; font-family: 'Courier New', monospace; font-size: 13px; outline: none; }
+    .close-btn { color: #ff0000; cursor: pointer; font-weight: bold; }
+
+    /* Новогодняя гирлянда */
+    .garland { display: flex; justify-content: center; gap: 8px; margin-bottom: 15px; font-size: 20px; filter: drop-shadow(0 0 8px rgba(255,255,255,0.5)); }
+    .bulb { animation: blink 2s infinite alternate; }
+    .bulb:nth-child(2n) { animation-delay: 0.5s; color: #ff0000; }
+    .bulb:nth-child(3n) { animation-delay: 1s; color: #00ff00; }
+    .bulb:nth-child(4n) { animation-delay: 1.5s; color: #ffff00; }
+    @keyframes blink { 0% { opacity: 0.4; } 100% { opacity: 1; } }
   </style>
 </head>
 <body>
 
+  <!-- СНЕГ -->
+  <div id="snow"></div>
+
+  <!-- ТЕРМИНАЛ -->
+  <div id="terminal-modal" class="modal">
+    <div class="terminal">
+      <div class="term-header">
+        <span id="term-title">СИСТЕМА ВЗЛОМАНА</span>
+        <span class="close-btn" onclick="closeTerminal()">[X] ЗАКРЫТЬ</span>
+      </div>
+      <div class="term-body" id="term-output">
+        Добро пожаловать в панель управления.<br>Введите 'help' для списка команд.
+      </div>
+      <div class="term-input-line">
+        <span class="term-prompt">root@pristol:~#</span>
+        <input type="text" class="term-input" id="term-input" onkeydown="handleTermInput(event)" autocomplete="off">
+      </div>
+    </div>
+  </div>
+
   <div id="tab-main" class="tab active">
+    <!-- Гирлянда -->
+    <div class="garland">
+      <span class="bulb">🎄</span><span class="bulb">🔔</span><span class="bulb">✨</span><span class="bulb">❄️</span><span class="bulb">🎅</span>
+    </div>
     <h1>𐌿ρᥙᥴᴛ᧐᧘ ᥲρ᥊ᥲнᴦᥱ᧘ᥲ</h1>
-    <div class="subtitle">Привет, <span id="username">Игрок</span>!</div>
+    <div class="subtitle">С новым годом, <span id="username">Игрок</span>!</div>
 
     <div class="grid-2">
       <button class="btn btn-primary" onclick="goTo('pet')">🐱 Тамагочи</button>
@@ -179,6 +191,20 @@
   </div>
 
   <script>
+    // СНЕГ
+    const snowContainer = document.getElementById('snow');
+    for (let i = 0; i < 50; i++) {
+      let flake = document.createElement('div');
+      flake.className = 'snowflake';
+      flake.innerHTML = '❄';
+      flake.style.left = Math.random() * 100 + 'vw';
+      flake.style.animationDuration = Math.random() * 3 + 2 + 's';
+      flake.style.opacity = Math.random();
+      flake.style.fontSize = Math.random() * 10 + 10 + 'px';
+      snowContainer.appendChild(flake);
+    }
+
+    // ЛОГИКА ПРИЛОЖЕНИЯ
     var coins = parseInt(localStorage.getItem('coins') || '0');
     var bills = parseInt(localStorage.getItem('bills') || '0');
     var xp = parseInt(localStorage.getItem('xp') || '0');
@@ -218,11 +244,8 @@
         document.getElementById('main-casino-btn').style.display = 'none';
         document.getElementById('nav-casino').style.display = 'none';
       }
-      if (hasAnimeCat) {
-        document.getElementById('pet-image').src = "https://i.postimg.cc/7Yb6G4q7/29c8a93e13a7f82e738d5e241e4202fc.jpg";
-      } else {
-        document.getElementById('pet-image').src = "https://i.postimg.cc/CKTfkFzf/671dd0d5c2867121f350164ac1e4830a.jpg";
-      }
+      if (hasAnimeCat) document.getElementById('pet-image').src = "https://i.postimg.cc/7Yb6G4q7/29c8a93e13a7f82e738d5e241e4202fc.jpg";
+      else document.getElementById('pet-image').src = "https://i.postimg.cc/CKTfkFzf/671dd0d5c2867121f350164ac1e4830a.jpg";
       save();
     }
 
@@ -297,34 +320,4 @@
       setTimeout(function() { clearInterval(int1); }, 1000);
       setTimeout(function() { clearInterval(int2); }, 1500);
       setTimeout(function() {
-        clearInterval(int3); isSpinning = false;
-        if (s1.textContent === s2.textContent && s2.textContent === s3.textContent) { bills += bet * 10; alert('🎉 ДЖЕКПОТ x10!'); }
-        else if (s1.textContent === s2.textContent || s2.textContent === s3.textContent || s1.textContent === s3.textContent) { bills += bet * 2; alert('✨ Два совпадения! x2'); }
-        else { alert('😔 Проигрыш...'); }
-        updateUI();
-      }, 2000);
-    }
-
-    function checkPromo() {
-      var val = document.getElementById('promo-input').value.trim().toLowerCase();
-      var res = document.getElementById('promo-result');
-      var userId = null;
-      try { userId = Telegram.WebApp.initDataUnsafe.user.id; } catch(e) {}
-      if (userId != 7716097658 && usedPromos.indexOf(val) !== -1) {
-        res.textContent = '❌ Вы уже активировали этот код!'; res.style.color = 'var(--danger)'; return;
-      }
-      var success = false;
-      if (val === 'admin_999999999999') { coins += 999999999999; bills += 999999999999; res.textContent = '👑 АДМИН!'; res.style.color = 'var(--accent)'; success = true; }
-      else if (val === '1000 купюр') { bills += 1000; res.textContent = '💵 +1000 купюр!'; res.style.color = 'var(--accent)'; success = true; }
-      else if (val === 'лвл+100') { lvl += 100; res.textContent = '⭐ +100 Уровней!'; res.style.color = 'var(--accent)'; success = true; }
-      else if (val === 'кошка') { hasAnimeCat = true; res.textContent = '🐱 Кошка активирована!'; res.style.color = 'var(--accent)'; success = true; }
-      else { res.textContent = '❌ Промокод не найден'; res.style.color = 'var(--danger)'; }
-      if (success) { if (usedPromos.indexOf(val) === -1) usedPromos.push(val); updateUI(); }
-    }
-
-    try { Telegram.WebApp.ready(); Telegram.WebApp.expand(); } catch(e) {}
-    try { var u = Telegram.WebApp.initDataUnsafe.user; if (u && u.first_name) document.getElementById('username').textContent = u.first_name; } catch(e) {}
-    updateUI(); renderShop();
-  </script>
-</body>
-</html>
+ 
