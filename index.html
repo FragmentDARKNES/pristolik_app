@@ -110,13 +110,12 @@
       max-height: 90vh; overflow-y: auto; text-align: left;
     }
     
-    /* ПЛАВНОЕ ПОЯВЛЕНИЕ КАЖДОГО СЛОВА */
     .ending-word {
       opacity: 0;
       display: inline-block;
       transform: translateY(5px);
       transition: opacity 0.8s ease, transform 0.8s ease;
-      margin-right: 5px; /* Отступ между словами */
+      margin-right: 5px;
     }
     .ending-word.show {
       opacity: 1;
@@ -291,4 +290,6 @@
     }
 
     function shopTab(type, btn) {
-      document.querySelectorAll('.shop-tab').forEach(el => el.classList.remove('active'))
+      document.querySelectorAll('.shop-tab').forEach(el => el.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('s
