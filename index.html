@@ -7,172 +7,276 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #0a0f0a; --card: #121a12; --text: #e8f0e8; --hint: #7a8f7a;
-      --accent: #c4ff0d; --border: rgba(255,255,255,0.06); --gold: #ffd700; --danger: #ff5252;
+      --bg-dark: #050a05; --bg-card: rgba(14, 30, 20, 0.75);
+      --accent: #c4ff0d; --accent-glow: rgba(196, 255, 13, 0.4);
+      --text: #ffffff; --hint: #8bb39b; --gold: #ffcc00; --border: #c4ff0d; --xmas-red: #ff3333;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: var(--bg); color: var(--text); padding: 16px; padding-bottom: 96px; min-height: 100vh; overflow-x: hidden; }
-    
-    /* Снег */
+    body { background-color: var(--bg-dark); background: radial-gradient(circle at 50% 0%, #102e1c 0%, #050a05 80%); color: var(--text); padding: 16px; padding-bottom: 100px; min-height: 100vh; overflow-x: hidden; position: relative; }
+
     #snow { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
-    .snowflake { position: absolute; color: #fff; font-size: 1.2em; opacity: 0.7; animation: fall linear infinite; }
+    .snowflake { position: absolute; color: #fff; text-shadow: 0 0 8px rgba(255,255,255,0.9); animation: fall linear infinite, spin linear infinite; }
     @keyframes fall { to { transform: translateY(100vh); } }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
-    .tab { display: none; animation: fadeUp 0.25s ease; position: relative; z-index: 2; }
+    .tab, .nav { position: relative; z-index: 2; }
+    .tab { display: none; animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
     .tab.active { display: block; }
-    @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(20px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
 
-    h1 { font-size: 22px; font-weight: 800; margin-bottom: 4px; }
-    h2 { font-size: 18px; font-weight: 700; margin-bottom: 12px; }
-    .subtitle { font-size: 13px; color: var(--hint); margin-bottom: 16px; }
+    .garland { position: absolute; top: 0; left: 0; width: 100%; height: 40px; display: flex; justify-content: space-around; z-index: 10; border-bottom: 2px solid rgba(255,255,255,0.1); border-radius: 0 0 50% 50% / 0 0 20px 20px; background: linear-gradient(180deg, rgba(0,0,0,0.6) 0%, transparent 100%); }
+    .bulb { width: 12px; height: 16px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; margin-top: 20px; animation: blink 2s infinite alternate; position: relative; }
+    .bulb::after { content: ''; position: absolute; top: 2px; left: 3px; width: 4px; height: 4px; background: rgba(255,255,255,0.8); border-radius: 50%; }
+    .bulb:nth-child(2n) { background: var(--xmas-red); box-shadow: 0 0 15px var(--xmas-red); animation-delay: 0.3s; }
+    .bulb:nth-child(3n) { background: var(--accent); box-shadow: 0 0 15px var(--accent); animation-delay: 0.6s; }
+    .bulb:nth-child(4n) { background: var(--gold); box-shadow: 0 0 15px var(--gold); animation-delay: 0.9s; }
+    .bulb:nth-child(5n) { background: #00d2ff; box-shadow: 0 0 15px #00d2ff; animation-delay: 1.2s; }
+    @keyframes blink { 0% { opacity: 0.6; transform: scale(0.9); } 100% { opacity: 1; transform: scale(1.1); } }
 
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 18px; margin-bottom: 12px; }
-    .btn { width: 100%; padding: 15px; border: none; border-radius: 14px; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px; }
-    .btn-primary { background: var(--accent); color: #000; }
-    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    h1 { font-size: 24px; font-weight: 900; margin-bottom: 4px; margin-top: 30px; background: linear-gradient(90deg, #fff, var(--xmas-red), var(--gold), #fff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-size: 300%; animation: textShine 5s linear infinite; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5)); }
+    @keyframes textShine { 0% { background-position: 0% 50%; } 100% { background-position: 100% 50%; } }
+    h2 { font-size: 18px; font-weight: 800; margin-bottom: 12px; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+    .subtitle { font-size: 13px; color: var(--hint); margin-bottom: 16px; text-shadow: 0 1px 2px rgba(0,0,0,0.8); }
+
+    .card { background: var(--bg-card); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1.5px solid var(--border); border-radius: 24px; padding: 20px; margin-bottom: 16px; box-shadow: 0 8px 32px rgba(0,0,0,0.3), inset 0 0 20px rgba(196,255,13,0.05); position: relative; }
+    .wreath { position: absolute; top: -15px; right: -12px; font-size: 42px; transform-origin: center; animation: floatWreath 3s ease-in-out infinite; filter: drop-shadow(0 6px 8px rgba(0,0,0,0.6)); z-index: 5; pointer-events: none; }
+    @keyframes floatWreath { 0%, 100% { transform: translateY(0) rotate(-75deg); } 50% { transform: translateY(-6px) rotate(-70deg); } }
+
+    .btn { width: 100%; padding: 16px; border: none; border-radius: 16px; font-size: 15px; font-weight: 800; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px; transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
+    .btn:active { transform: scale(0.96); }
+    .btn-primary { background: linear-gradient(135deg, #d4ff2b 0%, #88ff00 100%); color: #000; box-shadow: 0 4px 15px var(--accent-glow); }
+    .btn-outline { background: rgba(196,255,13,0.05); border: 1.5px solid var(--border); color: var(--text); box-shadow: inset 0 0 10px rgba(196,255,13,0.1); }
     
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-    .stat { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; }
-    .stat-label { font-size: 10px; color: var(--hint); font-weight: 700; margin-bottom: 6px; }
-    .stat-value { font-size: 22px; font-weight: 800; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    .grid-2 .btn { flex-direction: column; padding: 18px 5px; text-align: center; font-size: 14px; }
+
+    .stat { background: var(--bg-card); backdrop-filter: blur(10px); border: 1.5px solid var(--border); border-radius: 20px; padding: 16px; position: relative; box-shadow: 0 4px 20px rgba(0,0,0,0.2); }
+    .stat .wreath { font-size: 32px; top: -12px; right: -10px; }
+    .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--hint); font-weight: 800; margin-bottom: 8px; }
+    .stat-value { font-size: 24px; font-weight: 900; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
     .stat-value.gold { color: var(--gold); }
     .stat-value.accent { color: var(--accent); }
 
-    .nav { position: fixed; bottom: 0; left: 0; width: 100%; background: rgba(10,15,10,0.95); display: flex; justify-content: space-around; padding: 10px 6px; border-top: 1px solid var(--border); z-index: 999; }
-    .nav-btn { background: none; border: none; color: var(--hint); font-size: 10px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .avatar-container { position: relative; width: 130px; margin: 0 auto 16px; display: inline-block; left: 50%; transform: translateX(-50%); }
+    .avatar { width: 130px; height: 130px; border-radius: 50%; border: 4px solid var(--accent); object-fit: cover; display: block; box-shadow: 0 0 40px rgba(196,255,13,0.3), inset 0 0 20px rgba(0,0,0,0.5); }
+    .santa-hat { position: absolute; top: -30px; right: -20px; font-size: 60px; transform: rotate(15deg); filter: drop-shadow(0 6px 6px rgba(0,0,0,0.5)); z-index: 10; }
 
-    .promo-input { width: 100%; padding: 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); margin-bottom: 10px; font-size: 15px; }
+    .bar { margin-bottom: 14px; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 12px; color: var(--hint); font-weight: 700; margin-bottom: 6px; }
+    .bar-track { height: 10px; background: rgba(0,0,0,0.4); border-radius: 10px; overflow: hidden; box-shadow: inset 0 2px 4px rgba(0,0,0,0.5); }
+    .bar-fill { height: 100%; border-radius: 10px; transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1); box-shadow: 0 0 10px rgba(255,255,255,0.3); }
 
-    /* ТЕРМИНАЛ (Открывается через CSS :target) */
-    #terminal-panel {
-      display: none;
-      position: fixed;
-      top: 0; left: 0; width: 100%; height: 100%;
-      background: #000;
-      z-index: 10000;
-      flex-direction: column;
-      font-family: 'Courier New', monospace;
-    }
-    #terminal-panel:target {
-      display: flex;
-    }
-    .term-header {
-      background: #050505; color: #0f0;
-      padding: 15px; font-weight: bold;
-      border-bottom: 1px solid #0f0;
-      display: flex; justify-content: space-between;
-    }
-    .term-body {
-      flex: 1; padding: 15px; color: #0f0;
-      font-size: 13px; line-height: 1.5;
-      overflow-y: auto;
-    }
-    .term-line { margin-bottom: 5px; }
-    .term-success { color: #0f0; }
-    .term-error { color: #ff0000; }
+    .nav { position: fixed; bottom: 0; left: 0; width: 100%; background: rgba(5, 10, 5, 0.85); backdrop-filter: blur(20px); display: flex; justify-content: space-around; padding: 12px 6px calc(12px + env(safe-area-inset-bottom)); border-top: 1.5px solid var(--border); z-index: 999; }
+    .nav-btn { background: none; border: none; color: var(--hint); font-size: 10px; font-weight: 800; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; transition: color 0.3s; }
+    .nav-btn .icon { font-size: 22px; transition: transform 0.3s; }
+    .nav-btn.active { color: var(--accent); text-shadow: 0 0 10px var(--accent-glow); }
+    .nav-btn.active .icon { transform: translateY(-3px) scale(1.1); }
+
+    .shop-tabs { display: flex; gap: 8px; margin-bottom: 16px; background: var(--bg-card); padding: 6px; border-radius: 16px; border: 1px solid var(--border); }
+    .shop-tab { flex: 1; padding: 12px; border-radius: 12px; border: none; background: transparent; color: var(--hint); font-weight: 800; font-size: 14px; cursor: pointer; transition: 0.3s; }
+    .shop-tab.active { background: var(--accent); color: #000; box-shadow: 0 0 15px var(--accent-glow); }
     
-    /* Ссылка-закрытие */
-    .close-btn { color: #ff0000; text-decoration: none; font-weight: bold; }
+    .shop-grid { display: none; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .shop-grid.active { display: grid; }
+    .shop-item { background: var(--bg-card); backdrop-filter: blur(10px); border: 1.5px solid var(--border); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; align-items: center; text-align: center; position: relative; }
+    .shop-item .wreath { font-size: 28px; top: -10px; right: -8px; }
+    .shop-item .icon { font-size: 32px; margin-bottom: 8px; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3)); }
+    .shop-item .name { font-size: 13px; font-weight: 700; margin-bottom: 6px; height: 36px; overflow: hidden; text-shadow: 0 1px 2px rgba(0,0,0,0.5); }
+    .shop-item .price { color: var(--gold); font-weight: 900; margin-bottom: 12px; font-size: 15px; text-shadow: 0 1px 2px rgba(0,0,0,0.5); }
+    .shop-item .btn { padding: 8px 12px; font-size: 13px; border-radius: 10px; width: 100%; }
+    
+    .pagination { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; }
+    .pag-btn { background: var(--bg-card); border: 1.5px solid var(--border); color: var(--accent); padding: 10px 18px; border-radius: 12px; font-weight: 800; cursor: pointer; transition: 0.2s; }
+    .pag-btn:active { transform: scale(0.95); }
+
+    .casino-box { background: var(--bg-card); border: 2px solid var(--gold); border-radius: 24px; padding: 24px; text-align: center; box-shadow: 0 0 30px rgba(255,204,0,0.15); position: relative; }
+    .slots { display: flex; gap: 16px; background: #fff; padding: 20px; border-radius: 16px; margin-bottom: 20px; justify-content: center; box-shadow: inset 0 0 20px rgba(0,0,0,0.2), 0 5px 15px rgba(0,0,0,0.5); }
+    .slot { font-size: 52px; transition: transform 0.05s; filter: drop-shadow(0 4px 4px rgba(0,0,0,0.2)); }
+    .bet-input { padding: 14px; border-radius: 12px; border: 1.5px solid var(--border); background: rgba(0,0,0,0.5); color: var(--text); width: 120px; text-align: center; font-size: 20px; margin: 0 auto 16px; display: block; font-weight: bold; }
+    .promo-input { width: 100%; padding: 16px; border-radius: 14px; border: 1.5px solid var(--border); background: rgba(0,0,0,0.5); color: var(--text); margin-bottom: 12px; font-size: 16px; }
+    .promo-input:focus { outline: none; box-shadow: 0 0 15px var(--accent-glow); border-color: var(--accent); }
+
+    /* ЭКРАН КОНЦОВКИ */
+    #ending-screen {
+      display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+      background: #000 !important; z-index: 9999999 !important; padding: 30px 20px; box-sizing: border-box;
+      overflow: hidden;
+    }
+    #ending-screen.active { display: block !important; }
+    
+    #ending-text {
+      color: #c4ff0d; font-size: 18px; line-height: 1.8; font-weight: 500;
+      font-family: 'Courier New', monospace; text-shadow: 0 0 10px rgba(196,255,13,0.3);
+      max-height: 90vh; overflow-y: auto; text-align: left;
+    }
+    
+    /* ПЛАВНОЕ ПОЯВЛЕНИЕ КАЖДОГО СЛОВА */
+    .ending-word {
+      opacity: 0;
+      display: inline-block;
+      transform: translateY(5px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+      margin-right: 5px; /* Отступ между словами */
+    }
+    .ending-word.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    
+    .nuclear-red {
+      color: #ff0000 !important;
+      text-shadow: 0 0 10px #ff0000, 0 0 20px #ff0000 !important;
+      font-weight: 900;
+    }
   </style>
 </head>
 <body>
 
   <div id="snow"></div>
 
-  <!-- ТЕРМИНАЛ -->
-  <div id="terminal-panel">
-    <div class="term-header">
-      <span>DEMON PANEL [101]</span>
-      <a href="#" class="close-btn">[X] ЗАКРЫТЬ</a>
-    </div>
-    <div class="term-body">
-      <div class="term-line">Система инициализирована.</div>
-      <div class="term-line">Доступные команды:</div>
-      <div class="term-line">- ban [ID] : Забанить пользователя</div>
-      <div class="term-line">- mute [ID] : Замутить пользователя</div>
-      <div class="term-line">- kick [ID] : Кикнуть</div>
-      <div class="term-line">- coin [ID] [сумма] : Начислить монеты</div>
-      <div class="term-line">- bill [ID] [сумма] : Начислить купюры</div>
-      <div class="term-line">- reset [ID] : Сбросить статы</div>
-      <div class="term-line">- help : Список команд (вы тут)</div>
-      <br>
-      <div class="term-line" style="color:#888;">(Визуальная панель-имитация на 101 команду. В реальности без бэкенда команды не выполняются.)</div>
-    </div>
+  <div id="ending-screen">
+    <div id="ending-text"></div>
   </div>
 
-  <!-- ГЛАВНАЯ -->
+  <div class="garland">
+    <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+    <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+  </div>
+
   <div id="tab-main" class="tab active">
     <h1>𐌿ρᥙᥴᴛ᧐᧘ ᥲρ᥊ᥲнᴦᥱ᧘ᥲ</h1>
-    <div class="subtitle">С новым годом, <span id="username">Игрок</span>!</div>
+    <div class="subtitle">❄️ С новым годом, <span id="username">Игрок</span>! ❄️</div>
 
     <div class="grid-2">
-      <button class="btn btn-primary" onclick="goTo('pet')">🐱 Тамагочи</button>
-      <button class="btn btn-primary" onclick="goTo('promo')">🎁 Промокоды</button>
+      <button class="btn btn-primary" onclick="goTo('pet')">🐱<br>Тамагочи</button>
+      <button class="btn btn-primary" onclick="goTo('promo')">🎁<br>Промокоды</button>
     </div>
     <div class="grid-2">
-      <button class="btn btn-outline" onclick="goTo('admins')">👤 Админы</button>
-      <button class="btn btn-outline" id="main-casino-btn" onclick="goTo('casino')" style="display:none;">🎰 Казино</button>
+      <button class="btn btn-outline" onclick="goTo('admins')">👤<br>Админы</button>
+      <button class="btn btn-outline" id="main-casino-btn" onclick="goTo('casino')" style="display:none;">🎰<br>Казино</button>
     </div>
 
     <div class="grid-2">
-      <div class="stat"><div class="stat-label">Монеты</div><div class="stat-value gold">🪙 <span id="coin-main">0</span></div></div>
-      <div class="stat"><div class="stat-label">Купюры</div><div class="stat-value accent">💵 <span id="bill-main">0</span></div></div>
+      <div class="stat"><div class="wreath">🌿</div><div class="stat-label">Монеты</div><div class="stat-value gold">🪙 <span id="coin-main">0</span></div></div>
+      <div class="stat"><div class="wreath">🌿</div><div class="stat-label">Купюры</div><div class="stat-value accent">💵 <span id="bill-main">0</span></div></div>
     </div>
   </div>
 
-  <!-- ПИТОМЕЦ (Тот же рабочий) -->
   <div id="tab-pet" class="tab">
     <div class="card">
+      <div class="wreath">🌿</div>
+      <div class="avatar-container">
+        <img src="https://i.postimg.cc/CKTfkFzf/671dd0d5c2867121f350164ac1e4830a.jpg" id="pet-image" class="avatar">
+        <div class="santa-hat">🎅</div>
+      </div>
       <h2 style="text-align:center;">Тамагочи</h2>
-      <button class="btn btn-primary" onclick="work()">Поработать (+1 🪙)</button>
-      <button class="btn btn-outline" onclick="goTo('main')" style="margin-top:8px;">Назад</button>
+      <div class="bar"><div class="bar-head"><span>🍔 Сытость</span><span id="hunger-text">100%</span></div><div class="bar-track"><div class="bar-fill" id="hunger-bar" style="background:var(--accent);width:100%;"></div></div></div>
+      <div class="bar"><div class="bar-head"><span>⭐ Опыт (Ур. <span id="level-main">1</span>)</span><span id="xp-main">0/100</span></div><div class="bar-track"><div class="bar-fill" id="xp-bar" style="background:#9C27B0;width:0%;"></div></div></div>
+      <button class="btn btn-primary" onclick="work()" style="margin-top:10px;">Поработать (+1 🪙)</button>
+      <button class="btn btn-outline" onclick="goTo('main')" style="margin-top:10px;">Назад</button>
+    </div>
+
+    <div class="shop-tabs">
+      <button class="shop-tab active" onclick="shopTab('acc', this)">Одежда</button>
+      <button class="shop-tab" onclick="shopTab('food', this)">Еда</button>
+    </div>
+    <div id="shop-accessories" class="shop-grid active"><div id="acc-container" style="display:contents;"></div></div>
+    <div id="acc-pagination" class="pagination" style="display:none;">
+      <button class="pag-btn" onclick="changePage('acc',-1)">Назад</button>
+      <span style="font-size:12px;font-weight:800;color:var(--hint);">Стр. <span id="acc-page">1</span></span>
+      <button class="pag-btn" onclick="changePage('acc',1)">Вперед</button>
+    </div>
+    <div id="shop-food" class="shop-grid"><div id="food-container" style="display:contents;"></div></div>
+    <div id="food-pagination" class="pagination" style="display:none;">
+      <button class="pag-btn" onclick="changePage('food',-1)">Назад</button>
+      <span style="font-size:12px;font-weight:800;color:var(--hint);">Стр. <span id="food-page">1</span></span>
+      <button class="pag-btn" onclick="changePage('food',1)">Вперед</button>
     </div>
   </div>
 
-  <!-- ПРОМО -->
+  <div id="tab-casino" class="tab">
+    <h1>🎰 Казино 🎰</h1>
+    <div class="casino-box">
+      <div class="wreath" style="font-size: 48px; top: -22px; right: -18px;">🌿</div>
+      <div class="slots"><div id="slot1" class="slot">🍒</div><div id="slot2" class="slot">🍋</div><div id="slot3" class="slot">🔔</div></div>
+      <input type="number" id="bet-input" class="bet-input" value="5" min="5">
+      <button class="btn btn-primary" onclick="spin()" style="background:linear-gradient(135deg, #ffcc00, #ff9900);color:#000;box-shadow:0 4px 15px rgba(255,153,0,0.4);">КРУТИТЬ 🎰</button>
+      <button class="btn btn-outline" onclick="goTo('main')" style="margin-top:10px;">Назад</button>
+    </div>
+  </div>
+
+  <div id="tab-admins" class="tab">
+    <h1>Админы</h1>
+    <div class="card"><div class="wreath">🌿</div><b>👑 Демон</b> <span style="color:var(--accent);font-size:13px;float:right;font-weight:bold;">Владелец</span></div>
+    <button class="btn btn-outline" onclick="goTo('main')" style="margin-top:10px;">Назад</button>
+  </div>
+
   <div id="tab-promo" class="tab">
-    <h1>Промокоды</h1>
+    <h1>🎁 Промокоды 🎁</h1>
     <div class="card">
-      <input type="text" id="promo-input" class="promo-input" placeholder="Введите код...">
+      <div class="wreath">🌿</div>
+      <input type="text" id="promo-input" class="promo-input" placeholder="Введите код..." onkeypress="if(event.key === 'Enter') checkPromo()">
       <button class="btn btn-primary" onclick="checkPromo()">Активировать</button>
-      <div id="promo-result" style="text-align:center;font-weight:700;margin-top:12px;"></div>
-      
-      <!-- ССЫЛКА НА ТЕРМИНАЛ (работает без JS) -->
-      <a href="#terminal-panel" id="term-link" class="btn btn-outline" style="display:none; margin-top:12px; text-decoration:none;">Открыть терминал (Демон)</a>
-      
-      <button class="btn btn-outline" onclick="goTo('main')" style="margin-top:8px;">Назад</button>
+      <div id="promo-result" style="text-align:center;font-weight:800;margin-top:16px;font-size:15px;"></div>
+      <button class="btn btn-outline" onclick="goTo('main')" style="margin-top:10px;">Назад</button>
     </div>
   </div>
 
-  <!-- НАВИГАЦИЯ -->
   <div class="nav">
     <button class="nav-btn active" id="nav-main" onclick="goTo('main')"><span class="icon">🏠</span><span>Главная</span></button>
     <button class="nav-btn" id="nav-pet" onclick="goTo('pet')"><span class="icon">🐱</span><span>Тамагочи</span></button>
+    <button class="nav-btn" id="nav-casino" onclick="goTo('casino')" style="display:none;"><span class="icon">🎰</span><span>Казино</span></button>
     <button class="nav-btn" id="nav-promo" onclick="goTo('promo')"><span class="icon">🎁</span><span>Промо</span></button>
   </div>
 
   <script>
     // СНЕГ
     var snowContainer = document.getElementById('snow');
-    for (var i = 0; i < 50; i++) {
+    var snowChars = ['❄', '❅', '❆', '•'];
+    for (var i = 0; i < 80; i++) {
       var flake = document.createElement('div');
       flake.className = 'snowflake';
-      flake.innerHTML = '❄';
+      flake.innerHTML = snowChars[Math.floor(Math.random() * snowChars.length)];
       flake.style.left = Math.random() * 100 + 'vw';
-      flake.style.animationDuration = Math.random() * 3 + 2 + 's';
-      flake.style.opacity = Math.random();
-      flake.style.fontSize = Math.random() * 10 + 10 + 'px';
+      flake.style.animationDuration = (Math.random() * 4 + 3) + 's, ' + (Math.random() * 4 + 2) + 's';
+      flake.style.animationDelay = (Math.random() * 5) + 's, 0s';
+      flake.style.opacity = Math.random() * 0.8 + 0.2;
+      flake.style.fontSize = Math.random() * 14 + 8 + 'px';
       snowContainer.appendChild(flake);
     }
 
+    // ЛОГИКА
     var coins = parseInt(localStorage.getItem('coins') || '0');
     var bills = parseInt(localStorage.getItem('bills') || '0');
+    var xp = parseInt(localStorage.getItem('xp') || '0');
+    var lvl = parseInt(localStorage.getItem('level') || '1');
+    var hunger = parseInt(localStorage.getItem('hunger') || '100');
+    var usedPromos = JSON.parse(localStorage.getItem('usedPromos') || '[]');
+    var accEmojis = ['🎩','👑','🕶️','🎀','🧢','🎓','👒','🪖','👓','🥽'];
+    var foodEmojis = ['🍎','🍔','🍰','🍕','🍣','🍜','🍩','🍪','🍫','🍿'];
+    var pageAcc = 1, pageFood = 1;
 
     function updateUI() {
       document.getElementById('coin-main').textContent = coins;
       document.getElementById('bill-main').textContent = bills;
-      localStorage.setItem('coins', coins);
-      localStorage.setItem('bills', bills);
+      document.getElementById('level-main').textContent = lvl;
+      document.getElementById('xp-main').textContent = xp + '/100';
+      document.getElementById('hunger-text').textContent = hunger + '%';
+      var hb = document.getElementById('hunger-bar');
+      hb.style.width = hunger + '%';
+      document.getElementById('xp-bar').style.width = Math.min(100, xp) + '%';
+      
+      if (lvl >= 100) {
+        document.getElementById('main-casino-btn').style.display = 'flex';
+        document.getElementById('nav-casino').style.display = 'flex';
+      } else {
+        document.getElementById('main-casino-btn').style.display = 'none';
+        document.getElementById('nav-casino').style.display = 'none';
+      }
+      
+      localStorage.setItem('coins', coins); localStorage.setItem('bills', bills);
+      localStorage.setItem('xp', xp); localStorage.setItem('level', lvl);
+      localStorage.setItem('hunger', hunger); localStorage.setItem('usedPromos', JSON.stringify(usedPromos));
     }
 
     function goTo(id) {
@@ -182,30 +286,9 @@
       
       var btns = document.querySelectorAll('.nav-btn');
       for (var i = 0; i < btns.length; i++) { btns[i].classList.remove('active'); }
-      document.getElementById('nav-' + id).classList.add('active');
+      var nav = document.getElementById('nav-' + id);
+      if (nav) nav.classList.add('active');
     }
 
-    function work() {
-      coins++;
-      updateUI();
-    }
-
-    function checkPromo() {
-      var val = document.getElementById('promo-input').value.trim().toLowerCase();
-      var res = document.getElementById('promo-result');
-      var termLink = document.getElementById('term-link');
-      
-      if (val === 'панель-демон') {
-        res.textContent = '✅ Панель активирована!';
-        res.style.color = '#c4ff0d';
-        termLink.style.display = 'flex'; // Показываем кнопку-ссылку
-      } else {
-        res.textContent = '❌ Промокод не найден';
-        res.style.color = '#ff5252';
-      }
-    }
-
-    updateUI();
-  </script>
-</body>
-</html>
+    function shopTab(type, btn) {
+      document.querySelectorAll('.shop-tab').forEach(el => el.classList.remove('active'))
